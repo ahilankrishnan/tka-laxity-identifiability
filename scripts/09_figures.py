@@ -444,12 +444,15 @@ def fig3() -> None:
     rm = lambda e, idx: np.sqrt(((ho[f"h_{e}"][common][:, idx] - true[:, idx]) ** 2).mean())
     x0, w_, sep, yb_, hb_ = 2.30, 1.30, 0.13, 0.45, 1.70
     axs = [fig.add_axes([(x0 + k * (w_ + sep)) / W, yb_ / H, w_ / W, hb_ / H]) for k in range(3)]
+    rotmax = max(rm(e, kinds[k_]) for e, *_ in est for k_ in ("VV", "IE"))   # VV and IE share one rotation axis range
     for k, (a_, kind, unit) in enumerate(zip(axs, ("AP", "VV", "IE"), ("mm", r"$^\circ$", r"$^\circ$"))):
         vals = [rm(e, kinds[kind]) for e, *_ in est]
         for yy, v, (_, _, fc, ht) in zip(ypos, vals, est):
             a_.barh(yy, v, height=0.62, color=fc, edgecolor="k", lw=0.4, hatch=ht)
-        a_.set_xlim(0, 1.18 * max(vals))
-        a_.xaxis.set_major_locator(plt.MaxNLocator(3))
+        if kind == "AP":
+            a_.set_xlim(0, 1.18 * max(vals)); a_.xaxis.set_major_locator(plt.MaxNLocator(3))
+        else:
+            a_.set_xlim(0, 1.18 * rotmax); a_.xaxis.set_major_locator(plt.MultipleLocator(2))
         a_.set_xlabel(f"{kind} RMSE [{unit}]", fontsize=10)
         a_.tick_params(axis="x", labelsize=9)
         a_.set_ylim(-0.3, 5.6); a_.tick_params(axis="y", length=0)

@@ -11,7 +11,7 @@ All results are from simulated knees. No patient data are used.
 The results in `results/` were produced on Windows 11 (Python 3.14.3, NumPy 2.5.3, SciPy 1.18.1,
 Matplotlib 3.11.2) by the code in this repository (source digest `239373f7...` in `results/environment.txt`). After that run, only
 `scripts/09_figures.py` changed, to redraw Figures 1 to 3 from the saved results; the current code has source digest
-`99c03491...`. No computed value depends on that script.
+`6ae8bc44...`. No computed value depends on that script.
 
 ## Layout
 
@@ -86,7 +86,7 @@ in progress. `results/environment.txt` records a combined digest of the listed s
 normalized).
 
 **Reproducing the reported results.** Run the pipeline in a fresh copy of the repository (so that its `results/` is
-empty), check that the `source digest` line of its `results/environment.txt` equals `99c03491...` (the current code) and
+empty), check that the `source digest` line of its `results/environment.txt` equals `6ae8bc44...` (the current code) and
 that the package versions agree (dates, timings, and platform strings need not match), then compare the numbers
 (timings are ignored; exit status 0 means no difference above the tolerance):
 
