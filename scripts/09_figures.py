@@ -152,7 +152,7 @@ def fig1() -> None:
     hk = 2 * vh + gap
     axk = fig.add_axes([xr / W, y0 / H, (W - xr - 0.02) / W, hk / H])
     axk.set_xlim(0, 100); axk.set_ylim(0, 100); axk.axis("off")
-    XI, XT = 13, 26
+    XI, XT = 18, 31   # icon center and text start, clear of the numbered circles at x = 3
     axk.text(0, 100, "ligaments", fontsize=FT, ha="left", va="top")
     axk.plot([0, 100], [94.3, 94.3], color="#B0B0B0", lw=0.5)
     ly = [90.3, 86.0, 81.7, 77.4, 73.1, 68.8]
@@ -192,7 +192,7 @@ def fig1() -> None:
     wb, hb_ax = W - 0.04, hb - 0.12
     axb = fig.add_axes([0.02 / W, 0.03 / H, wb / W, hb_ax / H])
     axb.set_xlim(0, wb); axb.set_ylim(0, hb_ax); axb.axis("off")
-    arr = dict(arrowstyle="-|>,head_length=2.6,head_width=1.3", lw=0.7, color=EDGE, shrinkA=0, shrinkB=0, mutation_scale=1)
+    arr = dict(arrowstyle="-|>,head_length=5.5,head_width=2.8", lw=1.0, color=EDGE, shrinkA=0, shrinkB=0, mutation_scale=1)
     BH = 0.34
 
     def box(x0: float, x1: float, yc_: float, s_: str, fc: str = "#F2F3F5") -> None:
@@ -214,9 +214,9 @@ def fig1() -> None:
     box(*E, y1, "virtual laxity examination\nwith measurement noise")
     arrow((P[1], y1), (E[0], y1))
     xe, yb_ = (E[0] + E[1]) / 2, (y1 + y2) / 2
-    axb.plot([xe, xe], [y1 - BH / 2, yb_], color=EDGE, lw=0.7)
+    axb.plot([xe, xe], [y1 - BH / 2, yb_], color=EDGE, lw=1.0)
     xf = (F[0] + F[1]) / 2
-    axb.plot([xf, xe], [yb_, yb_], color=EDGE, lw=0.7)
+    axb.plot([xf, xe], [yb_, yb_], color=EDGE, lw=1.0)
     arrow((xf, yb_), (xf, y2 + BH / 2)); arrow((xe, yb_), (xe, y2 + BH / 2))
     box(*F, y2, "local Fisher analysis:\nidentifiability")
     box(*C, y2, "least-squares calibration:\nfitted parameters")
@@ -298,9 +298,9 @@ GROUP_LABEL = {"MCL": "MCL", "LCL": "LCL", "PCL": "PCL", "CAP": "CAP"}   # as in
 
 
 def heat(ax: plt.Axes, M: np.ndarray, rows: list[str], cols: list[str], cmap: Colormap,
-         norm: Normalize, rot: float = 0.0) -> AxesImage:
+         norm: Normalize, rot: float = 0.0, aspect: str = "equal") -> AxesImage:
     """Annotated heat map with values printed in each cell."""
-    im = ax.imshow(M, cmap=cmap, norm=norm, aspect="equal")
+    im = ax.imshow(M, cmap=cmap, norm=norm, aspect=aspect)
     ax.set_anchor("NW")
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):
@@ -374,7 +374,7 @@ def fig2() -> None:
     xf = -1.13 / wa
     for name, r0, r1 in fam:
         ax0.plot([xf, xf], [r0 - 0.38, r1 + 0.38], color="#606060", lw=0.8, transform=trf, clip_on=False)
-        ax0.text(xf - 0.03, (r0 + r1) / 2, name, rotation=90, fontsize=8, ha="right", va="center", color="#404040",
+        ax0.text(xf - 0.03, (r0 + r1) / 2, name, rotation=90, fontsize=9.5, ha="right", va="center", color="#303030",
                  transform=trf, linespacing=0.95)
     ax0.set_title("Fisher identifiability index", fontsize=12)
     colorbar(fig, ax0, im, bounds)
@@ -382,13 +382,12 @@ def fig2() -> None:
     # B: correlation heat map
     names = ("Gaps", "Gaps+VV", "All")
     Cm = np.array([[np.array(idf["subsets"][n]["corr_median"])[2 * i, 2 * i + 1] for n in names] for i in range(4)])
-    xb = 4.72
-    cb = 0.30
-    ax = fig.add_axes([xb / W, (yb + ha_ - 4 * cb) / H, 3 * cb / W, 4 * cb / H])
+    xb = 4.62
+    ax = fig.add_axes([xb / W, yb / H, 1.20 / W, ha_ / H])   # same height and baseline as panel A
     colors = [mix("#FFFFFF", HUE["slate"], f) for f in np.linspace(1.0, 0.0, 10)]
     cmapb = ListedColormap(colors); boundsb = np.linspace(-1, 0, 11)
     imb = heat(ax, Cm, [GROUP_LABEL[g] for g in GROUPS], [SUBLAB.get(n, n) for n in names], cmapb,
-               BoundaryNorm(boundsb, 10), rot=45)
+               BoundaryNorm(boundsb, 10), rot=45, aspect="auto")
     for t_, g in zip(ax.get_yticklabels(), GROUPS):
         t_.set_color(HUE[g])
     ax.set_title(r"$\rho(\log k, \varepsilon_\mathrm{r})$", fontsize=12)
@@ -460,9 +459,9 @@ def fig3() -> None:
     xg = -1.30 / w_
     for name, y0_, y1_ in (("nominal\nattachment\nsites", 1.65, 5.35), ("true\nattachment\nsites", -0.15, 0.95)):
         axs[0].plot([xg, xg], [y0_, y1_], color="#606060", lw=0.8, transform=tr, clip_on=False)
-        axs[0].text(xg - 0.04, (y0_ + y1_) / 2, name, fontsize=8, ha="right", va="center", color="#404040",
+        axs[0].text(xg - 0.04, (y0_ + y1_) / 2, name, fontsize=10, ha="right", va="center", color="#303030",
                     transform=tr, linespacing=0.95)
-    fig.text(0.02 / W, (yb_ + hb_ + 0.12) / H, r"\textbf{B}", fontsize=15, ha="left", va="baseline")
+    fig.text((0.62 - 30 / 72) / W, (yb_ + hb_ + 0.12) / H, r"\textbf{B}", fontsize=15, ha="left", va="baseline")   # same x as the letter of A
     fig.text((x0 + 1.5 * w_ + sep) / W, (yb_ + hb_ + 0.10) / H, "held-out prediction error", fontsize=12,
              ha="center", va="baseline")
     save(fig, "fig3_calibration")
