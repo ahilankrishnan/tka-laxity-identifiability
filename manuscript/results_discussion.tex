@@ -13,22 +13,20 @@ The full examination at extension alone gave a PCL stiffness index of only 0.02,
 \begin{figure}[tbp]
 \centering
 \includegraphics{fig2_identifiability.pdf}
-\caption{\textbf{Laxity testing in three planes improves parameter identifiability, while stiffness and reference strain remain coupled.}
+\caption{\textbf{Multiplanar laxity testing improves the identifiability of most parameters, but stiffness and reference strain remain coupled.}
 (A)~Median local identifiability index of each ligament parameter for nine measurement sets across 491 test knees with known attachment sites.
 The index is $1 - \sigma_\mathrm{post}/\sigma_\mathrm{prior}$ (\autoref{eq:fisher}), so zero denotes no reduction of the approximating prior standard deviation, and values approaching one denote increasing local precision under this approximation.
-Gaps alone mainly constrained the MCL reference strain, whereas adding VV, AP, and IE laxity tests across flexion raised the indices of most parameters.
 $k$ denotes bundle stiffness and $\varepsilon_\mathrm{r}$ reference strain of the medial collateral (MCL), lateral collateral (LCL), and posterior cruciate ligament (PCL) and the capsule (CAP).
 Gaps are medial and lateral openings, and AP, VV, and IE denote anterior--posterior, varus--valgus, and internal--external laxity.
 ``Full exam'' includes gaps and all three laxity tests.
 Rows labeled ``\SI{0}{\degree}/\SI{90}{\degree}'' use only these two flexion angles, ``Full exam \SI{0}{\degree}'' uses extension alone, and the remaining rows use \SIlist{0;30;60;90}{\degree}.
-(B)~Median local correlation between log stiffness and reference strain of each ligament group, computed from the covariance in normalized parameter coordinates.
-The MCL and PCL correlations became more strongly negative as laxity tests were added.}
+(B)~Median local correlation between log stiffness and reference strain of each ligament group, computed from the covariance in normalized parameter coordinates.}
 \label{fig:identifiability}
 \end{figure}
 
 With the full examination, the collateral reference strains were better constrained than the collateral stiffnesses, with indices of 0.73 (MCL) and 0.70 (LCL) compared with 0.47 and 0.41.
 In contrast, the capsule indices were similar for stiffness (0.63) and reference strain (0.61).
-Log stiffness and reference strain remained negatively correlated in the local covariance approximation, with correlations of $-0.85$ for the MCL and $-0.82$ for the PCL (\autoref{fig:identifiability}B).
+Log stiffness and reference strain remained negatively correlated in the local covariance approximation, with correlations of $-0.85$ for the MCL and $-0.82$ for the PCL, and these two correlations became more strongly negative as laxity tests were added (\autoref{fig:identifiability}B).
 
 \subsection{Agreement with measured laxity did not ensure accurate ligament parameters}
 
@@ -42,13 +40,11 @@ In 22 of the 50 knees, the three starts ended more than 0.2 apart in at least on
 \begin{figure}[tbp]
 \centering
 \includegraphics{fig3_calibration.pdf}
-\caption{\textbf{Multiplanar calibration improves held-out laxity prediction, while accurate parameter inference depends on the attachment sites.}
+\caption{\textbf{Multiplanar calibration improves held-out laxity prediction, but accurate ligament-parameter inference requires attachment-site knowledge.}
 Results are for 50 test knees with three starts of the bounded least-squares calibration per knee.
 (A)~RMSE of the normalized parameters $\hat\vartheta$, that is, as a fraction of the log-scaled stiffness range or the linear reference-strain range of \autoref{tab:prior}.
-Full-examination fits with the nominal attachment sites had errors similar to those of the prior center, whereas full-examination fits with the true attachment sites had the smallest errors.
-Gaps-only fits had the largest errors.
-(B,C)~RMSE of predicted AP translation and of VV and IE rotation at \SIlist{15;45;75}{\degree} flexion and under three combined loads at \SI{45}{\degree}, none of which entered calibration, compared with noise-free simulations using the true parameters and attachment sites.
-Full-examination fits with the nominal attachment sites predicted these load cases better than the true parameters with the nominal attachment sites.}
+Horizontal lines mark the errors of the prior center.
+(B,C)~RMSE of predicted AP translation and of VV and IE rotation at \SIlist{15;45;75}{\degree} flexion and under three combined loads at \SI{45}{\degree}, none of which entered calibration, compared with noise-free simulations using the true parameters and attachment sites.}
 \label{fig:calibration}
 \end{figure}
 
