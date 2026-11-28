@@ -1,7 +1,8 @@
 """All manuscript figures (manuscript/figures), drawn at print size on the fixed panel grid.
 
-Color system (knee/plotstyle.py): hue = ligament identity or loading mode, shade = calibration condition,
-neutral gray = quantitative indices and comparisons of calibration conditions.
+Color system: anatomical hues (knee/plotstyle.py) identify ligament groups and loading modes; the three
+calibration conditions (gaps only, full examination, true attachment sites) take light to dark slate shades (CAL),
+and heat maps use a white-to-slate scale.
 """
 import sys
 import json
@@ -10,12 +11,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from knee.plotstyle import (setup, letter, grid, shade, HUE, COND_SHADE, COND_GRAY, WIDTH,  # noqa: E402
+from knee.plotstyle import (setup, letter, grid, shade, mix, HUE, COND_SHADE, WIDTH,  # noqa: E402
                             sequential_levels)
 import matplotlib.pyplot as plt                                      # noqa: E402
 from matplotlib.patches import Patch                                 # noqa: E402
 from matplotlib.lines import Line2D                                  # noqa: E402
-from matplotlib.colors import Colormap, Normalize                    # noqa: E402
+from matplotlib.colors import Colormap, Normalize, ListedColormap, BoundaryNorm                    # noqa: E402
 from matplotlib.image import AxesImage                               # noqa: E402
 from knee.model import BUNDLES_REF as BUNDLES, GROUPS, T_REF         # noqa: E402
 from knee.sampling import PARAM_NAMES                                # noqa: E402
@@ -40,50 +41,12 @@ def save(fig: plt.Figure, name: str) -> None:
     plt.close(fig)
 
 
-def heat(ax: plt.Axes, M: np.ndarray, rows: list[str], cols: list[str], cmap: Colormap,
-         norm: Normalize) -> AxesImage:
-    """Annotated heat map of a subset-by-parameter matrix."""
-    im = ax.imshow(M, cmap=cmap, norm=norm, aspect="equal")
-    ax.set_anchor("NW")
-    for i in range(M.shape[0]):
-        for j in range(M.shape[1]):
-            ax.text(j, i, f"{M[i, j]:.2f}", ha="center", va="center", fontsize=6.5,
-                    color="white" if M[i, j] >= 0.6 else "black")
-    ax.set_xticks(range(len(cols))); ax.set_xticklabels(cols, rotation=45, ha="right", rotation_mode="anchor", fontsize=9)
-    ax.set_yticks(range(len(rows))); ax.set_yticklabels(rows, fontsize=9)
-    ax.tick_params(top=False, right=False, length=0)
-    ax.set_xticks(np.arange(-0.5, M.shape[1]), minor=True)
-    ax.set_yticks(np.arange(-0.5, M.shape[0]), minor=True)
-    ax.grid(which="minor", color="k", lw=0.4)
-    ax.grid(which="major", visible=False)
-    ax.tick_params(which="minor", length=0)
-    return im
-
-
-def colorbar(fig: plt.Figure, ax: plt.Axes, im: AxesImage, bounds: np.ndarray) -> None:
-    """Abaqus-style contour legend: stacked level boxes with signed values at the level boundaries."""
-    ax.apply_aspect()
-    p = ax.get_position()
-    W = fig.get_figwidth()
-    cax = fig.add_axes([p.x1 + 0.12 / W, p.y0, 0.16 / W, p.height])
-    cmap, n = im.get_cmap(), len(bounds) - 1
-    for k in range(n):
-        cax.add_patch(plt.Rectangle((0, k), 1, 1, fc=cmap(k / (n - 1)), ec="black", lw=0.6))
-    cax.set_xlim(0, 1); cax.set_ylim(0, n)
-    cax.set_xticks([]); cax.set_yticks(range(n + 1))
-    step = 1 if p.height * fig.get_figheight() > 1.6 else 2   # thin out labels on a short legend
-    cax.set_yticklabels([f"{b:.1f}" if k % step == 0 else "" for k, b in enumerate(bounds)], fontsize=9)
-    cax.yaxis.tick_right(); cax.tick_params(axis="y", length=3, width=0.6, direction="out", pad=2, left=False, right=True)
-    for sp in cax.spines.values():
-        sp.set_visible(False)
-
-
 # ---------------------------------------------------------------- figure 1
 _BL = {"aMCL": "aMCL", "iMCL": "iMCL", "pMCL": "pMCL", "LCL": "LCL", "aPCL": "alPCL", "pPCL": "pmPCL",
        "mCAP": "pmCAP", "lCAP": "plCAP", "alCAP": "alCAP"}
 # (title, horizontal axis, sign, depth axis, depth sign, end labels, labeled bundles)
 # right knee, y medial: camera right vector = forward x up
-MS_ATT = 3.0
+MS_ATT = 3.8
 _VIEWS = {"anterior": ("anterior view", 1, +1, 0, +1, ("lateral", "medial"), ("iMCL", "LCL", "alCAP")),
           "medial": ("medial view", 0, -1, 1, +1, ("anterior", "posterior"), ("aMCL", "pMCL", "mCAP")),
           "posterior": ("posterior view", 1, -1, 0, -1, ("medial", "lateral"), ("pPCL", "aPCL", "lCAP")),
@@ -116,7 +79,7 @@ def knee_view(ax: plt.Axes, parts: dict, view: str, fs: float = 9.0, origins: bo
         v = np.array([pf[2], pt[2]])
         ax.plot(h, v, color=HUE[g], lw=1.1, zorder=3, solid_capstyle="round")
         ax.plot(h[0], v[0], "o", ms=MS_ATT, mfc="k", mec="k", mew=0.4, zorder=4)        # femoral: black
-        ax.plot(h[1], v[1], "o", ms=MS_ATT, mfc="white", mec="k", mew=0.6, zorder=4)    # tibial: white
+        ax.plot(h[1], v[1], "s", ms=MS_ATT * 0.9, mfc="white", mec="k", mew=0.7, zorder=4)  # distal: open square
     if origins:
         for (z0, lab, tx, ty) in ((0.0, r"$O_\mathrm{F}$", -28, -66), (T_REF[2], r"$O_\mathrm{T}$", -4, -66)):
             ax.plot(0, z0, marker="o", ms=3.8, mfc="white", mec="k", mew=0.7, zorder=6)
@@ -168,7 +131,7 @@ def fig1() -> None:
     parts = build()
     FT, FL, FB = 12, 9, 8.5          # titles, labels, box text (as in Figures 2 and 3)
     GRAY, EDGE = "#606060", "#4A4A4A"
-    vw = 2.24; vh = vw * 122 / 168; gap = 0.36; hb = 1.75
+    vw = 2.42; vh = vw * 122 / 168; gap = 0.36; hb = 2.30
     y0 = hb + 0.42
     H = y0 + 2 * vh + gap + 0.44
     W = WIDTH
@@ -189,23 +152,23 @@ def fig1() -> None:
     hk = 2 * vh + gap
     axk = fig.add_axes([xr / W, y0 / H, (W - xr - 0.02) / W, hk / H])
     axk.set_xlim(0, 100); axk.set_ylim(0, 100); axk.axis("off")
-    XI, XT = 17, 31
+    XI, XT = 13, 26
     axk.text(0, 100, "ligaments", fontsize=FT, ha="left", va="top")
     axk.plot([0, 100], [94.3, 94.3], color="#B0B0B0", lw=0.5)
     ly = [90.3, 86.0, 81.7, 77.4, 73.1, 68.8]
     axk.plot(XI, ly[0], "o", ms=MS_ATT, mfc="k", mec="k", mew=0.4)
-    axk.plot(XI, ly[1], "o", ms=MS_ATT, mfc="white", mec="k", mew=0.6)
+    axk.plot(XI, ly[1], "s", ms=MS_ATT * 0.9, mfc="white", mec="k", mew=0.7)
     for yy, g in zip(ly[2:], GROUPS):
         axk.plot([XI - 7, XI + 7], [yy, yy], color=HUE[g], lw=1.1)
-    for yy, s_ in zip(ly, ["femoral attachment", "distal attachment"] + [GLAB[g] for g in GROUPS]):
+    for yy, s_ in zip(ly, ["femoral site", "distal site"] + [GLAB[g] for g in GROUPS]):
         axk.text(XT, yy, s_, ha="left", va="center", fontsize=FL)
-    axk.text(0, 61, "virtual laxity examination", fontsize=FT, ha="left", va="top")
-    axk.plot([0, 100], [55.3, 55.3], color="#B0B0B0", lw=0.5)
+    axk.text(0, 62, "virtual laxity\nexamination", fontsize=FT, ha="left", va="top", linespacing=1.0)
+    axk.plot([0, 100], [51.0, 51.0], color="#B0B0B0", lw=0.5)
     c = "#303030"
     hd = "head_length=2.6,head_width=1.3"
     two = dict(arrowstyle=f"<|-|>,{hd}", lw=0.8, color=c, mutation_scale=1, shrinkA=0, shrinkB=0)
     one = dict(arrowstyle=f"-|>,{hd}", lw=0.8, color=c, mutation_scale=1, shrinkA=0, shrinkB=0)
-    rows = (47, 37, 27, 17)
+    rows = (44, 34, 24, 14)
     yc = rows[0]
     axk.plot([XI - 8, XI + 8], [yc, yc], color="#A0A0A0", lw=1.6, zorder=0)
     for xc in (XI - 4, XI + 4):
@@ -218,55 +181,58 @@ def fig1() -> None:
     axk.plot(ex[2:-2], ey[2:-2], color=c, lw=0.8)
     axk.add_patch(FancyArrowPatch((ex[3], ey[3]), (ex[0], ey[0]), **one))
     axk.add_patch(FancyArrowPatch((ex[-4], ey[-4]), (ex[-1], ey[-1]), **one))
-    labels = ("joint distraction,\n100 N per compartment", "AP translation,\n$\\pm$100 N",
-              "varus--valgus rotation,\n$\\pm$10 N m", "internal--external\nrotation, $\\pm$3 N m")
+    labels = ("gaps, 100 N\nper compartment", "AP, $\\pm$100 N", "VV, $\\pm$10 N m", "IE, $\\pm$3 N m")
     for k_, (yc, s_) in enumerate(zip(rows, labels)):
         axk.text(3, yc, str(k_ + 1), ha="center", va="center", fontsize=7.5,
                  bbox=dict(boxstyle="circle,pad=0.15", fc="white", ec="k", lw=0.5))
         axk.text(XT, yc, s_, ha="left", va="center", fontsize=FL, linespacing=1.1)
-    # B: workflow, left to right
+    # B: workflow; the current study (top) branches into the Fisher analysis and the calibration, and the
+    # intended surgical use (bottom, dashed) is drawn separately
     head(0.02, hb + 0.14, "B", "study workflow and intended surgical use")
-    axb = fig.add_axes([0.02 / W, 0.03 / H, (W - 0.04) / W, (hb - 0.12) / H])
-    axb.set_xlim(0, 100); axb.set_ylim(0, 100); axb.axis("off")
+    wb, hb_ax = W - 0.04, hb - 0.12
+    axb = fig.add_axes([0.02 / W, 0.03 / H, wb / W, hb_ax / H])
+    axb.set_xlim(0, wb); axb.set_ylim(0, hb_ax); axb.axis("off")
     arr = dict(arrowstyle="-|>,head_length=2.6,head_width=1.3", lw=0.7, color=EDGE, shrinkA=0, shrinkB=0, mutation_scale=1)
-    BW, BH = 12.0, 36.0
+    BH = 0.34
 
-    def box(x0: float, yc_: float, s_: str, fc: str = "#F2F3F5") -> None:
-        """Rounded workflow box with left edge x0 and vertical center yc_ (axes units)."""
-        axb.add_patch(FBP((x0, yc_ - BH / 2), BW, BH, boxstyle="round,pad=0,rounding_size=1.2", fc=fc, ec=EDGE, lw=0.6))
-        axb.text(x0 + BW / 2, yc_, s_, ha="center", va="center", fontsize=FB, linespacing=1.05)
+    def box(x0: float, x1: float, yc_: float, s_: str, fc: str = "#F2F3F5") -> None:
+        """Rounded workflow box from x0 to x1 (in) centered at height yc_ (in)."""
+        axb.add_patch(FBP((x0, yc_ - BH / 2), x1 - x0, BH, boxstyle="round,pad=0,rounding_size=0.05", fc=fc, ec=EDGE, lw=0.6))
+        axb.text((x0 + x1) / 2, yc_, s_, ha="center", va="center", fontsize=FB, linespacing=1.05)
 
-    def arrow(x0: float, x1: float, y: float) -> None:
-        """Horizontal workflow arrow from x0 to x1 at height y (axes units)."""
-        axb.annotate("", xy=(x1, y), xytext=(x0, y), arrowprops=arr)
+    def arrow(p0: tuple, p1: tuple) -> None:
+        """Workflow arrow from p0 to p1 (in)."""
+        axb.annotate("", xy=p1, xytext=p0, arrowprops=arr)
 
-    YM, YU, YL = 47, 76, 19
-    axb.text(0, 99, r"\underline{current study}", fontsize=FL, ha="left", va="top", color=GRAY)
-    box(0, YM, "synthetic\nligament\nparameters")
-    arrow(BW, 15.0, YM)
-    box(15.0, YM, "virtual\nlaxity\nexamination")
-    axb.text(15.0 + BW / 2, YM - BH / 2 - 4, "with measurement\nnoise", ha="center", va="top", fontsize=8, linespacing=1.05,
-             style="italic", color=GRAY)
-    xt = 15.0 + BW + 1.6
-    axb.plot([15.0 + BW, xt], [YM, YM], color=EDGE, lw=0.7)
-    axb.plot([xt, xt], [YL, YU], color=EDGE, lw=0.7)
-    arrow(xt - 0.05, 30.2, YU); arrow(xt - 0.05, 30.2, YL)
-    box(30.2, YU, "local Fisher\nanalysis")
-    box(30.2, YL, "least-squares\ncalibration")
-    arrow(30.2 + BW, 45.2, YL)
-    box(45.2, YL, "held-out\npassive laxity")
-    # intended surgical use: dashed section
-    x0c = 59.0
-    axb.add_patch(FBP((x0c, 1), 100 - x0c - 0.3, 98, boxstyle="round,pad=0,rounding_size=1.5", fill=False, ec=GRAY,
-                      lw=0.6, ls=(0, (3, 2))))
-    axb.text(x0c + 1.2, 95, r"\underline{intended surgical use}", fontsize=FL, ha="left", va="top", color=GRAY)
-    xs = [x0c + 1.2 + k * (BW + 1.4) for k in range(3)]
-    for k, s_ in enumerate(("instrumented\ntrial\nexamination", "model\nupdate", "predict effects\nof an\nadjustment")):
-        box(xs[k], YM, s_, fc="white")
+    top = hb_ax - 0.02
+    axb.add_patch(FBP((0.0, top - 1.30), wb, 1.30, boxstyle="round,pad=0,rounding_size=0.06", fill=False, ec="#9A9A9A", lw=0.6))
+    axb.text(0.10, top - 0.06, r"\underline{current study}", fontsize=FL, ha="left", va="top", color=GRAY)
+    y1, y2 = top - 0.42, top - 1.02
+    P, E = (0.55, 2.35), (2.85, 4.65)
+    F, C, Hh = (0.55, 2.35), (2.85, 4.65), (4.95, 6.30)
+    box(*P, y1, "sampled ligament parameters")
+    box(*E, y1, "virtual laxity examination\nwith measurement noise")
+    arrow((P[1], y1), (E[0], y1))
+    xe, yb_ = (E[0] + E[1]) / 2, (y1 + y2) / 2
+    axb.plot([xe, xe], [y1 - BH / 2, yb_], color=EDGE, lw=0.7)
+    xf = (F[0] + F[1]) / 2
+    axb.plot([xf, xe], [yb_, yb_], color=EDGE, lw=0.7)
+    arrow((xf, yb_), (xf, y2 + BH / 2)); arrow((xe, yb_), (xe, y2 + BH / 2))
+    box(*F, y2, "local Fisher analysis:\nidentifiability")
+    box(*C, y2, "least-squares calibration:\nfitted parameters")
+    arrow((C[1], y2), (Hh[0], y2))
+    box(*Hh, y2, "held-out\npassive laxity")
+    # intended surgical use
+    ys = top - 1.42
+    axb.add_patch(FBP((0.0, 0.0), wb, ys, boxstyle="round,pad=0,rounding_size=0.06", fill=False, ec=GRAY, lw=0.6,
+                      ls=(0, (3, 2))))
+    axb.text(0.10, ys - 0.06, r"\underline{intended surgical use}", fontsize=FL, ha="left", va="top", color=GRAY)
+    y3 = ys / 2 - 0.04
+    S = ((0.55, 2.05), (2.45, 3.95), (4.35, 6.36))
+    for k, s_ in enumerate(("instrumented trial examination", "model update", "predict effects of an adjustment\n(e.g., insert thickness)")):
+        box(*S[k], y3, s_, fc="white")
         if k:
-            arrow(xs[k - 1] + BW, xs[k], YM)
-    axb.text(xs[2] + BW, YM - BH / 2 - 4, "e.g., insert thickness", ha="right", va="top", fontsize=8,
-             style="italic", color=GRAY)
+            arrow((S[k - 1][1], y3), (S[k][0], y3))
     save(fig, "fig1_overview")
 
 
@@ -327,101 +293,178 @@ def figS2() -> None:
 
 
 # ---------------------------------------------------------------- figure 2
+CAL = ("#B8C4CC", "#5F7A8C", "#1F3442")     # calibration conditions: gaps only, full examination, true attachment sites
+GROUP_LABEL = {"MCL": "MCL", "LCL": "LCL", "PCL": "PCL", "CAP": "CAP"}   # as in the parameter subscripts
+
+
+def heat(ax: plt.Axes, M: np.ndarray, rows: list[str], cols: list[str], cmap: Colormap,
+         norm: Normalize, rot: float = 0.0) -> AxesImage:
+    """Annotated heat map with values printed in each cell."""
+    im = ax.imshow(M, cmap=cmap, norm=norm, aspect="equal")
+    ax.set_anchor("NW")
+    for i in range(M.shape[0]):
+        for j in range(M.shape[1]):
+            ax.text(j, i, f"{M[i, j]:.2f}", ha="center", va="center", fontsize=6.5,
+                    color="white" if abs(M[i, j]) >= 0.6 else "black")
+    ax.set_xticks(range(len(cols)))
+    ax.set_xticklabels(cols, fontsize=9, rotation=rot, ha="right" if rot else "center", rotation_mode="anchor")
+    ax.set_yticks(range(len(rows))); ax.set_yticklabels(rows, fontsize=9)
+    ax.tick_params(top=False, right=False, length=0)
+    ax.set_xticks(np.arange(-0.5, M.shape[1]), minor=True)
+    ax.set_yticks(np.arange(-0.5, M.shape[0]), minor=True)
+    ax.grid(which="minor", color="k", lw=0.4)
+    ax.grid(which="major", visible=False)
+    ax.tick_params(which="minor", length=0)
+    return im
+
+
+def colorbar(fig: plt.Figure, ax: plt.Axes, im: AxesImage, bounds: np.ndarray) -> None:
+    """Abaqus-style contour legend: stacked level boxes with signed values at the level boundaries."""
+    ax.apply_aspect()
+    p = ax.get_position()
+    W = fig.get_figwidth()
+    cax = fig.add_axes([p.x1 + 0.10 / W, p.y0, 0.14 / W, p.height])
+    cmap, n = im.get_cmap(), len(bounds) - 1
+    for k in range(n):
+        cax.add_patch(plt.Rectangle((0, k), 1, 1, fc=cmap(k / (n - 1)), ec="black", lw=0.6))
+    cax.set_xlim(0, 1); cax.set_ylim(0, n)
+    cax.set_xticks([]); cax.set_yticks(range(n + 1))
+    step = 1 if p.height * fig.get_figheight() > 1.6 else 2   # thin out labels on a short legend
+    cax.set_yticklabels([f"{b:.1f}".replace("-", "$-$") if k % step == 0 else "" for k, b in enumerate(bounds)], fontsize=8)
+    cax.yaxis.tick_right(); cax.tick_params(axis="y", length=3, width=0.6, direction="out", pad=2, left=False, right=True)
+    for sp in cax.spines.values():
+        sp.set_visible(False)
+
+
+def param_axis(ax: plt.Axes, y_bar: float, y_lab: float) -> None:
+    """Two-level parameter axis: k and reference strain under each ligament group, with the group's color bar."""
+    ax.set_xticks(range(8))
+    ax.set_xticklabels([r"$k$", r"$\varepsilon_\mathrm{r}$"] * 4, fontsize=9)
+    tr = ax.get_xaxis_transform()
+    for i, g in enumerate(GROUPS):
+        ax.plot([2 * i - 0.42, 2 * i + 1.42], [y_bar, y_bar], color=HUE[g], lw=2.2, transform=tr, clip_on=False,
+                solid_capstyle="butt")
+        ax.text(2 * i + 0.5, y_lab, GROUP_LABEL[g], fontsize=9, ha="center", va="top", transform=tr)
+
+
 def fig2() -> None:
-    """Fisher identifiability index by measurement subset and stiffness-strain correlation (equal heights)."""
+    """Fisher identifiability index by measurement set (grouped rows, two-level parameter axis) and
+    stiffness-strain correlation as a heat map (ligament group by measurement set)."""
     idf = json.loads((RES / "identifiability" / "summary.json").read_text())
     rows = list(SUBSETS)
-    cols = [PLAB[p] for p in PARAM_NAMES]
     A = np.array([idf["subsets"][r]["ident_median"] for r in rows])
-    h, xa, xb, yb = 1.98, 1.25, 3.80, 0.62
-    W, H = WIDTH, yb + h + 0.34
+    cell = 0.235
+    ha_, wa = A.shape[0] * cell, A.shape[1] * cell
+    xa, yb = 1.55, 0.62
+    W, H = WIDTH, yb + ha_ + 0.36
     fig = plt.figure(figsize=(W, H))
-    ax0 = fig.add_axes([xa / W, yb / H, h * A.shape[1] / A.shape[0] / W, h / H])
-    ax = fig.add_axes([xb / W, yb / H, h / W, h / H])
+    ax0 = fig.add_axes([xa / W, yb / H, wa / W, ha_ / H])
     cmap, norm, bounds = sequential_levels()
-    im = heat(ax0, A, [SUBLAB.get(r_, r_) for r_ in rows], cols, cmap, norm)
+    im = heat(ax0, A, [SUBLAB.get(r_, r_) for r_ in rows], [""] * 8, cmap, norm)
+    param_axis(ax0, -0.075, -0.09)
+    ax0.tick_params(axis="x", pad=1.5)
+    # protocol families: gaps only, added laxity tests, full examination at fewer or all flexion angles
+    fam = (("gaps", 0, 1), ("laxity\ntests", 2, 5), ("full\nexamination", 6, 8))
+    for y_ in (1.5, 5.5):
+        ax0.axhline(y_, color="k", lw=1.3)
+    for x_ in (1.5, 3.5, 5.5):
+        ax0.axvline(x_, color="k", lw=1.3)
+    ax0.add_patch(plt.Rectangle((-0.5, 7.5), 8, 1, fill=False, ec="k", lw=2.2, zorder=5, clip_on=False))
+    trf = ax0.get_yaxis_transform()
+    xf = -1.13 / wa
+    for name, r0, r1 in fam:
+        ax0.plot([xf, xf], [r0 - 0.38, r1 + 0.38], color="#606060", lw=0.8, transform=trf, clip_on=False)
+        ax0.text(xf - 0.03, (r0 + r1) / 2, name, rotation=90, fontsize=8, ha="right", va="center", color="#404040",
+                 transform=trf, linespacing=0.95)
     ax0.set_title("Fisher identifiability index", fontsize=12)
     colorbar(fig, ax0, im, bounds)
-    letter(ax0, "a"); ax0.texts[-1].set_position((-86, 4))
-    x = np.arange(4)
-    for o, (name, s) in zip((-0.27, 0, 0.27), SUB_SHADE.items()):
-        C = np.array(idf["subsets"][name]["corr_median"])
-        ax.bar(x + o, [C[2 * i, 2 * i + 1] for i in range(4)], width=0.27,
-               color=[shade(HUE[g], s) for g in GROUPS], edgecolor="k", lw=0.4)
-    ax.axhline(0, color="k", lw=0.8)
-    ax.set_xticks(x); ax.set_xticklabels([GLAB[g] for g in GROUPS], rotation=45, ha="right", rotation_mode="anchor")
-    ax.tick_params(axis="x", length=0)
-    ax.set_xlim(-0.6, 3.6)
-    ax.set_ylabel(r"correlation $\rho(\log k, \varepsilon_\mathrm{r})$ [-]")
-    ax.set_ylim(-1, 0.5); ax.set_yticks([-1, -0.5, 0, 0.5]); ax.set_yticklabels(["$-1$", "$-0.5$", "$0$", "$0.5$"])
-    ax.yaxis.set_label_position("right")
-    ax.tick_params(axis="y", labelleft=False, labelright=True)
-    ax.legend([Patch(fc=c, ec="k", lw=0.4) for c in COND_GRAY], [SUBLAB.get(n, n) for n in SUB_SHADE],
-              loc="upper right")
-    ax.set_title("stiffness-strain correlation", fontsize=12); letter(ax, "b"); ax.texts[-1].set_position((-12, 4))
+    letter(ax0, "a"); ax0.texts[-1].set_position((-110, 4))
+    # B: correlation heat map
+    names = ("Gaps", "Gaps+VV", "All")
+    Cm = np.array([[np.array(idf["subsets"][n]["corr_median"])[2 * i, 2 * i + 1] for n in names] for i in range(4)])
+    xb = 4.72
+    cb = 0.30
+    ax = fig.add_axes([xb / W, (yb + ha_ - 4 * cb) / H, 3 * cb / W, 4 * cb / H])
+    colors = [mix("#FFFFFF", HUE["slate"], f) for f in np.linspace(1.0, 0.0, 10)]
+    cmapb = ListedColormap(colors); boundsb = np.linspace(-1, 0, 11)
+    imb = heat(ax, Cm, [GROUP_LABEL[g] for g in GROUPS], [SUBLAB.get(n, n) for n in names], cmapb,
+               BoundaryNorm(boundsb, 10), rot=45)
+    for t_, g in zip(ax.get_yticklabels(), GROUPS):
+        t_.set_color(HUE[g])
+    ax.set_title(r"$\rho(\log k, \varepsilon_\mathrm{r})$", fontsize=12)
+    colorbar(fig, ax, imb, boundsb)
+    letter(ax, "b"); ax.texts[-1].set_position((-52, 4))
     save(fig, "fig2_identifiability")
 
 
 # ---------------------------------------------------------------- figure 3
 def fig3() -> None:
-    """Least-squares calibration: parameter error (top) and held-out passive laxity error (bottom), on the saved common knee cohort."""
+    """Least-squares calibration: parameter error by calibration condition (top) and held-out passive laxity error
+    grouped by the attachment sites used for prediction (bottom), on the saved common knee cohort."""
     ho = np.load(RES / "lsq" / "heldout.npz")
     T = ho["theta_true"]
-    fits = [("gaps", "gaps only, nominal attachments", COND_SHADE[0]),
-            ("nominal", "full exam, nominal attachments", COND_SHADE[1]),
-            ("known", "full exam, true attachments", COND_SHADE[2])]
-    W, H = WIDTH, 4.25
+    fits = [("gaps", "gaps-only fits,\nnominal attachment sites", CAL[0]),
+            ("nominal", "full-examination fits,\nnominal attachment sites", CAL[1]),
+            ("known", "full-examination fits,\ntrue attachment sites", CAL[2])]
+    W, H = WIDTH, 4.55
     fig = plt.figure(figsize=(W, H))
-    ax = fig.add_axes([0.62 / W, 2.62 / H, 3.55 / W, 1.36 / H])
+    ax = fig.add_axes([0.62 / W, 2.78 / H, 3.75 / W, 1.40 / H])
     x = np.arange(8)
-    for o, (key, _, sh) in zip((-0.27, 0, 0.27), fits):
+    for o, (key, _, c) in zip((-0.27, 0, 0.27), fits):
         e = ho[f"theta_{key}"] - T
-        ax.bar(x + o, np.sqrt((e ** 2).mean(0)), width=0.27,
-               color=[shade(HUE[p.split("_")[1]], sh) for p in PARAM_NAMES], edgecolor="k", lw=0.4)
+        ax.bar(x + o, np.sqrt((e ** 2).mean(0)), width=0.27, color=c, edgecolor="k", lw=0.4)
     e0 = np.sqrt(((T - 0.5) ** 2).mean(0))
     for j in range(8):
         ax.plot([j - 0.42, j + 0.42], [e0[j]] * 2, color="k", lw=1.4, ls="-", zorder=3)
-    ax.set_xticks(x); ax.set_xticklabels([PLAB[p] for p in PARAM_NAMES]); ax.tick_params(axis="x", length=0)
+    ax.annotate("prior\ncenter", xy=(7.42, e0[7]), xytext=(7.75, e0[7]), fontsize=8.5, va="center", ha="left",
+                annotation_clip=False, linespacing=0.95,
+                arrowprops=dict(arrowstyle="-", lw=0.5, color="k", shrinkA=0, shrinkB=0))
+    param_axis(ax, -0.115, -0.135)
+    ax.tick_params(axis="x", length=0, pad=1.5)
+    for x_ in (1.5, 3.5, 5.5):
+        ax.axvline(x_, color="#C8C8C8", lw=0.6, zorder=0)
     ax.set_xlim(-0.6, 7.6); ax.set_ylim(0, 0.6); ax.set_yticks([0, 0.2, 0.4, 0.6])
     ax.set_ylabel(r"RMSE $\hat\vartheta$ [-]")
     ax.set_title("parameter error (normalized)", fontsize=12); letter(ax, "a")
-    lg = fig.add_axes([4.25 / W, 2.62 / H, 2.2 / W, 1.36 / H]); lg.axis("off")
-    lg.legend([Patch(fc=c, ec="k", lw=0.4) for c in COND_GRAY] + [Line2D([], [], color="k", lw=1.4, ls="-")],
-              [lab for _, lab, _ in fits] + ["prior center"], loc="center left", fontsize=9, handlelength=1.4)
+    lg = fig.add_axes([4.85 / W, 2.78 / H, 1.6 / W, 1.40 / H]); lg.axis("off")
+    lg.legend([Patch(fc=c, ec="k", lw=0.4) for _, _, c in fits], [lab for _, lab, _ in fits],
+              loc="center left", fontsize=8.5, handlelength=1.3, labelspacing=0.6)
+    # B: held-out errors, rows grouped by the attachment sites used for prediction
     kinds = heldout_kinds(list(ho["h_names"]))
-    est = [("prior_center", "prior center"), ("gaps", "gaps only,\nnominal attachments"),
-           ("nominal", "full exam,\nnominal attachments"), ("known", "full exam,\ntrue attachments"),
-           ("truth_nominal_geometry", "true parameters,\nnominal attachments")]
+    est = [("prior_center", "prior center", "white", None),
+           ("gaps", "gaps-only fits", CAL[0], None),
+           ("nominal", "full-examination fits", CAL[1], None),
+           ("truth_nominal_geometry", "true parameters", "white", "////"),
+           ("known", "full-examination fits", CAL[2], None)]
+    ypos = np.array([5.0, 4.0, 3.0, 2.0, 0.4])
     # held-out errors only on knees where every estimator's prediction converged (as in 05_lsq_summary.py)
-    common = np.all([ho[f"ok_{e}"] for e, _ in est], 0) & ho["ok_true"]
+    common = np.all([ho[f"ok_{e}"] for e, *_ in est], 0) & ho["ok_true"]
     if not common.any():
         raise RuntimeError("No knee has converged held-out predictions for every estimator; Figure 3 cannot be drawn.")
     true = ho["h_true"][common]
     rm = lambda e, idx: np.sqrt(((ho[f"h_{e}"][common][:, idx] - true[:, idx]) ** 2).mean())
-    y = np.arange(len(est))[::-1]
-    axb = fig.add_axes([1.95 / W, 0.42 / H, 1.85 / W, 1.62 / H])
-    # bars compare calibration conditions, so they are gray: the prior center and the true-parameter reference are
-    # white (hatched for the reference); the three calibrations take the condition grays of panel A
-    est_fc = ["white", *COND_GRAY, "white"]
-    est_hatch = [None, None, None, None, "////"]
-    for yy, (e, _), fc, ht in zip(y, est, est_fc, est_hatch):
-        axb.barh(yy, rm(e, kinds["AP"]), height=0.55, color=fc, edgecolor="k", lw=0.4, hatch=ht)
-    apmax = max(rm(e, kinds["AP"]) for e, _ in est)
-    axb.set_xlabel("AP RMSE [mm]"); axb.set_xlim(0, 1.15 * apmax)
-    axb.xaxis.set_major_locator(plt.MaxNLocator(3, integer=True))
-    axb.set_yticks(y); axb.set_yticklabels([lab for _, lab in est], fontsize=10, linespacing=0.95)
-    axb.set_title("held-out translation", fontsize=12); letter(axb, "b"); axb.texts[-1].set_position((-140, 4))
-    axc = fig.add_axes([4.35 / W, 0.42 / H, 1.95 / W, 1.62 / H])
-    for o, kind in zip((0.17, -0.17), ("VV", "IE")):
-        axc.barh(y + o, [rm(e, kinds[kind]) for e, _ in est], height=0.34, color=HUE[kind], edgecolor="k", lw=0.4, label=kind)
-    rmax = max(rm(e, kinds[k_]) for e, _ in est for k_ in ("VV", "IE"))
-    axc.set_xlabel(r"VV, IE RMSE [$^\circ$]"); axc.set_xlim(0, 1.15 * rmax)
-    axc.xaxis.set_major_locator(plt.MaxNLocator(4, integer=True))
-    axc.set_yticks(y); axc.set_yticklabels([])
-    axc.legend(loc="lower right"); axc.set_title("held-out rotation", fontsize=12)
-    letter(axc, "c"); axc.texts[-1].set_position((-14, 4))
-    for a_ in (axb, axc):
-        a_.tick_params(axis="y", length=0); a_.set_ylim(-0.6, len(est) - 0.4)
+    x0, w_, sep, yb_, hb_ = 2.30, 1.30, 0.13, 0.45, 1.70
+    axs = [fig.add_axes([(x0 + k * (w_ + sep)) / W, yb_ / H, w_ / W, hb_ / H]) for k in range(3)]
+    for k, (a_, kind, unit) in enumerate(zip(axs, ("AP", "VV", "IE"), ("mm", r"$^\circ$", r"$^\circ$"))):
+        vals = [rm(e, kinds[kind]) for e, *_ in est]
+        for yy, v, (_, _, fc, ht) in zip(ypos, vals, est):
+            a_.barh(yy, v, height=0.62, color=fc, edgecolor="k", lw=0.4, hatch=ht)
+        a_.set_xlim(0, 1.18 * max(vals))
+        a_.xaxis.set_major_locator(plt.MaxNLocator(3))
+        a_.set_xlabel(f"{kind} RMSE [{unit}]", fontsize=10)
+        a_.tick_params(axis="x", labelsize=9)
+        a_.set_ylim(-0.3, 5.6); a_.tick_params(axis="y", length=0)
+        a_.axhline(1.2, color="#909090", lw=0.6, ls=(0, (3, 2)))
+        a_.set_yticks(ypos); a_.set_yticklabels([lab for _, lab, *_ in est] if k == 0 else [], fontsize=9)
+    tr = axs[0].get_yaxis_transform()
+    xg = -1.30 / w_
+    for name, y0_, y1_ in (("nominal\nattachment\nsites", 1.65, 5.35), ("true\nattachment\nsites", -0.15, 0.95)):
+        axs[0].plot([xg, xg], [y0_, y1_], color="#606060", lw=0.8, transform=tr, clip_on=False)
+        axs[0].text(xg - 0.04, (y0_ + y1_) / 2, name, fontsize=8, ha="right", va="center", color="#404040",
+                    transform=tr, linespacing=0.95)
+    fig.text(0.02 / W, (yb_ + hb_ + 0.12) / H, r"\textbf{B}", fontsize=15, ha="left", va="baseline")
+    fig.text((x0 + 1.5 * w_ + sep) / W, (yb_ + hb_ + 0.10) / H, "held-out prediction error", fontsize=12,
+             ha="center", va="baseline")
     save(fig, "fig3_calibration")
 
 
