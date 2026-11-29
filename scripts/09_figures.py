@@ -330,7 +330,9 @@ def colorbar(fig: plt.Figure, ax: plt.Axes, im: AxesImage, bounds: np.ndarray) -
     cax.set_xlim(0, 1); cax.set_ylim(0, n)
     cax.set_xticks([]); cax.set_yticks(range(n + 1))
     step = 1 if p.height * fig.get_figheight() > 1.6 else 2   # thin out labels on a short legend
-    cax.set_yticklabels([f"{b:.1f}".replace("-", "$-$") if k % step == 0 else "" for k, b in enumerate(bounds)], fontsize=8)
+    neg = min(bounds) < 0
+    lab = lambda b: ("$-$" if b < 0 else ("$\\phantom{-}$" if neg else "")) + f"{abs(b):.1f}"
+    cax.set_yticklabels([lab(b) if k % step == 0 else "" for k, b in enumerate(bounds)], fontsize=8)
     cax.yaxis.tick_right(); cax.tick_params(axis="y", length=3, width=0.6, direction="out", pad=2, left=False, right=True)
     for sp in cax.spines.values():
         sp.set_visible(False)
