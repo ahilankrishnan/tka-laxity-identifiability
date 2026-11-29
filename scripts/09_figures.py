@@ -206,7 +206,7 @@ def fig1() -> None:
 
     top = hb_ax - 0.02
     axb.add_patch(FBP((0.0, top - 1.30), wb, 1.30, boxstyle="round,pad=0,rounding_size=0.06", fill=False, ec="#9A9A9A", lw=0.6))
-    axb.text(0.10, top - 0.06, r"\underline{current study}", fontsize=FL, ha="left", va="top", color=GRAY)
+    axb.text(0.10, top - 0.06, r"\underline{current study}", fontsize=10.5, ha="left", va="top", color=GRAY)
     y1, y2 = top - 0.42, top - 1.02
     P, E = (0.55, 2.35), (2.85, 4.65)
     F, C, Hh = (0.55, 2.35), (2.85, 4.65), (4.95, 6.30)
@@ -226,8 +226,8 @@ def fig1() -> None:
     ys = top - 1.42
     axb.add_patch(FBP((0.0, 0.0), wb, ys, boxstyle="round,pad=0,rounding_size=0.06", fill=False, ec=GRAY, lw=0.6,
                       ls=(0, (3, 2))))
-    axb.text(0.10, ys - 0.06, r"\underline{intended surgical use}", fontsize=FL, ha="left", va="top", color=GRAY)
-    y3 = ys / 2 - 0.04
+    axb.text(0.10, ys - 0.06, r"\underline{intended surgical use}", fontsize=10.5, ha="left", va="top", color=GRAY)
+    y3 = ys / 2 - 0.07
     S = ((0.55, 2.05), (2.45, 3.95), (4.35, 6.36))
     for k, s_ in enumerate(("instrumented trial\nexamination", "model update", "predict effects of an adjustment\n(e.g., insert thickness)")):
         box(*S[k], y3, s_, fc="white")
