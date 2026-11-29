@@ -357,7 +357,7 @@ def fig2() -> None:
     A = np.array([idf["subsets"][r]["ident_median"] for r in rows])
     cell = 0.235
     ha_, wa = A.shape[0] * cell, A.shape[1] * cell
-    xa, yb = 1.55, 0.62
+    xa, yb = 1.92, 0.62
     W, H = WIDTH, yb + ha_ + 0.36
     fig = plt.figure(figsize=(W, H))
     ax0 = fig.add_axes([xa / W, yb / H, wa / W, ha_ / H])
@@ -373,19 +373,19 @@ def fig2() -> None:
         ax0.axvline(x_, color="k", lw=1.3)
     ax0.add_patch(plt.Rectangle((-0.5, 7.5), 8, 1, fill=False, ec="k", lw=2.2, zorder=5, clip_on=False))
     trf = ax0.get_yaxis_transform()
-    xf = -1.13 / wa
+    xf = -1.04 / wa
     for name, r0, r1 in fam:
         ax0.plot([xf, xf], [r0 - 0.38, r1 + 0.38], color="#606060", lw=0.8, transform=trf, clip_on=False)
-        ax0.text(xf - 0.03, (r0 + r1) / 2, name, rotation=90, fontsize=9.5, ha="right", va="center", color="#303030",
+        ax0.text(xf - 0.05 / wa, (r0 + r1) / 2, name, fontsize=9.5, ha="right", va="center", color="#303030",
                  transform=trf, linespacing=0.95)
     ax0.set_title("Fisher identifiability index", fontsize=12)
     colorbar(fig, ax0, im, bounds)
-    letter(ax0, "a"); ax0.texts[-1].set_position((-110, 4))
+    letter(ax0, "a"); ax0.texts[-1].set_position((-(xa - 0.02) * 72, 4))
     # B: correlation heat map
     names = ("Gaps", "Gaps+VV", "All")
     Cm = np.array([[np.array(idf["subsets"][n]["corr_median"])[2 * i, 2 * i + 1] for n in names] for i in range(4)])
-    xb = 4.62
-    ax = fig.add_axes([xb / W, yb / H, 1.20 / W, ha_ / H])   # same height and baseline as panel A
+    xb = xa + wa + 0.96   # panel B follows the colorbar of A closely
+    ax = fig.add_axes([xb / W, yb / H, 1.00 / W, ha_ / H])   # same height and baseline as panel A
     colors = [mix("#FFFFFF", HUE["slate"], f) for f in np.linspace(1.0, 0.0, 10)]
     cmapb = ListedColormap(colors); boundsb = np.linspace(-1, 0, 11)
     imb = heat(ax, Cm, [GROUP_LABEL[g] for g in GROUPS], [SUBLAB.get(n, n) for n in names], cmapb,
@@ -394,7 +394,7 @@ def fig2() -> None:
         t_.set_color(HUE[g])
     ax.set_title(r"$\rho(\log k, \varepsilon_\mathrm{r})$", fontsize=12)
     colorbar(fig, ax, imb, boundsb)
-    letter(ax, "b"); ax.texts[-1].set_position((-52, 4))
+    letter(ax, "b"); ax.texts[-1].set_position((-40, 4))
     save(fig, "fig2_identifiability")
 
 
