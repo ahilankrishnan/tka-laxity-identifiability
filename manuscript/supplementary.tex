@@ -59,7 +59,7 @@ Subsequent calculations interpolated between the starting and the requested load
 The gap test transitioned from the compression-only equilibrium to \SI{100}{\newton} distraction per compartment, with the three constrained coordinates held at their compression-only values.
 The load-factor increment started at 0.2 and was accepted when the residual criterion was met and no free coordinate changed by more than \SI{1}{\milli\meter} or \SI{0.03}{\radian}.
 Otherwise, the increment was halved, down to $1/4096$, and after an accepted increment, the next one could double, up to 0.2.
-A failed starting equilibrium or a failure at the minimum increment rejected the solve.
+The solve was rejected if the starting equilibrium failed or if an increment failed at the minimum size.
 
 \subsection*{Sensitivity to loading-path refinement}
 
@@ -101,5 +101,5 @@ true parameters, nominal attachment sites & 0.87 (0.54--1.46) & 0.66 (0.43--1.01
 
 All 150 full-examination fits with nominal attachment sites and all 150 with true attachment sites stopped on a SciPy convergence criterion after at most 104 optimizer evaluations, well within the budget of 500.
 Of the 150 gaps-only fits, 148 stopped on a convergence criterion and two reached the budget.
-One of these two had the lowest fit error of its knee and was retained, because the selection rule requires a successful equilibrium evaluation of the endpoint but not optimizer convergence.
+One of these two had the lowest fit error of its knee and was retained, because the selection rule requires only that the equilibrium evaluation of the endpoint succeed, not that the optimizer converge.
 No start was rejected for a failed or nonfinite equilibrium evaluation.

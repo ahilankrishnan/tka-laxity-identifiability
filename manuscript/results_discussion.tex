@@ -15,7 +15,7 @@ The full examination at extension alone gave a PCL stiffness index of only 0.02,
 \includegraphics{fig2_identifiability.pdf}
 \caption{\textbf{Multiplanar laxity testing improves the identifiability of most parameters, but stiffness and reference strain remain coupled.}
 (A)~Median local identifiability index of each ligament parameter for nine measurement sets across 491 test knees with known attachment sites.
-The index is $1 - \sigma_\mathrm{post}/\sigma_\mathrm{prior}$ (\autoref{eq:fisher}), so zero denotes no reduction of the approximating prior standard deviation, and values approaching one denote increasing local precision under this approximation.
+The index is $1 - \sigma_\mathrm{post}/\sigma_\mathrm{prior}$ (\autoref{eq:fisher}), so zero means that the measurements did not reduce the standard deviation of the approximating prior, and values approaching one denote increasing local precision under this approximation.
 $k$ denotes bundle stiffness and $\varepsilon_\mathrm{r}$ reference strain of the medial collateral (MCL), lateral collateral (LCL), and posterior cruciate ligament (PCL) and the capsule (CAP).
 Gaps are medial and lateral openings, and AP, VV, and IE denote anterior--posterior, varus--valgus, and internal--external laxity.
 ``Full exam'' includes gaps and all three laxity tests.
@@ -41,11 +41,11 @@ In 22 of the 50 knees, the three starts ended more than 0.2 apart in at least on
 \begin{figure}[tbp]
 \centering
 \includegraphics{fig3_calibration.pdf}
-\caption{\textbf{Multiplanar calibration improves held-out laxity prediction, but accurate ligament-parameter inference requires attachment-site knowledge.}
+\caption{\textbf{Multiplanar calibration improves held-out laxity prediction, but inferring ligament parameters accurately requires knowing the attachment sites.}
 Results are for 50 test knees with three starts of the bounded least-squares calibration per knee.
 (A)~RMSE of the normalized parameters $\hat\vartheta$, that is, as a fraction of the log-scaled stiffness range or the linear reference-strain range of \autoref{tab:prior}.
 Horizontal lines mark the errors of the prior center.
-(B)~RMSE of predicted AP translation and of VV and IE rotation at \SIlist{15;45;75}{\degree} flexion and under three combined loads at \SI{45}{\degree}, none of which entered calibration, compared with noise-free simulations using the true parameters and attachment sites.
+(B)~RMSE of predicted AP translation and of VV and IE rotation at \SIlist{15;45;75}{\degree} flexion and under three combined loads at \SI{45}{\degree}, none of which were used for calibration, compared with noise-free simulations using the true parameters and attachment sites.
 Rows are grouped by the attachment sites used for prediction; the prior center and the true parameters (hatched) used the nominal attachment sites.}
 \label{fig:calibration}
 \end{figure}
@@ -74,29 +74,29 @@ Knees with different collateral stiffnesses could therefore present similar gaps
 In contrast, laxity testing in all three planes across flexion raised the identifiability of most parameters.
 This result is consistent with the plane- and flexion-dependent contributions of ligaments and capsule documented in native-knee sectioning studies~\autocite{markolf1976stiffness}.
 Together, these results support laxity testing across planes and flexion angles.
-Because the identifiability indices assume known attachment sites, the least-squares fits complement them by showing how attachment mismatch degrades parameter inference.
+Because the identifiability indices assume known attachment sites, the least-squares fits complement them by showing how attachment mismatch degrades the inferred parameters.
 
 The persistent coupling between stiffness and reference strain indicates that the full examination weakly constrained some parameter combinations.
 Under the force--strain law of \textcite{blankevoort1991ligament} and with a single load magnitude per test, a higher stiffness combined with a lower reference strain can produce ligament forces, and hence laxities, similar to those of a lower stiffness with a higher reference strain.
 Such weakly constrained parameter combinations are typical of nonlinear models with many parameters~\autocite{gutenkunst2007universally,raue2009structural,transtrum2015perspective}.
 Our multi-start results illustrate why parameters obtained from laxity-based calibration~\autocite{harris2016combined,ewing2016estimating} should not automatically be interpreted as unique tissue properties.
 Such ambiguity in the reference strain matters for prediction, because predicted knee kinematics are highly sensitive to ligament zero-load length~\autocite{bloemker2012computational}, which the reference strain sets in our model.
-Reporting parameter uncertainty alongside calibrated parameters may therefore be advisable.
+Calibration studies may therefore need to report parameter uncertainty alongside the calibrated parameters.
 
 In our simulations, agreement with measured laxity alone did not establish unique or accurate parameters.
 Full-examination fits with the nominal attachment sites predicted held-out passive laxity well, although their parameter error was no smaller than that of the prior center.
-Supplying the true attachment sites improved the inferred parameters, which is consistent with compensation for attachment mismatch in the full-examination fits with the nominal attachment sites.
+Supplying the true attachment sites improved the inferred parameters, which suggests that the full-examination fits with the nominal attachment sites compensated for attachment mismatch.
 Attachment mismatch also affected prediction: with the nominal attachment sites, the true parameters gave a pooled held-out IE error of \SI{3.3}{\degree}, compared with \SI{1.3}{\degree} for the fits.
 Parameters that absorb attachment mismatch may therefore be better interpreted as effective model parameters than as direct tissue measurements.
 Beyond this inaccuracy, gaps-only fits were non-unique: multiple parameter sets fitted the gaps closely.
-Such parameter uncertainty also propagates to surgical planning: in a probabilistic planning study, one modeled scenario had a \SI{12}{\percent} probability of satisfying specified ligament-balance criteria under uncertainty in ligament properties and surgical execution~\autocite{bartsoen2022probabilistic}.
+Such parameter uncertainty also propagates to surgical planning: in a probabilistic planning study, one modeled scenario had a \SI{12}{\percent} probability of satisfying specified ligament-balance criteria when ligament properties and surgical execution were uncertain~\autocite{bartsoen2022probabilistic}.
 That study identified reference strains and attachment sites as important sources of planning uncertainty.
 
 The coupling between stiffness and reference strain also suggests ways to improve parameter inference.
 Laxity testing in all three planes was not sufficient by itself, because the coupling persisted in the full examination.
-Additional load magnitudes may help separate stiffness from reference strain by sampling a broader range of ligament recruitment.
+Additional load magnitudes may help separate stiffness from reference strain by recruiting the ligaments over a broader range.
 More accurate attachment-site information could reduce attachment mismatch, although obtaining it remains challenging~\autocite{rachmat2014generating}.
-Femoral attachment localization may warrant particular attention: in a single-subject imaging-based study of ultra-congruent knee replacement, collateral ligament elongation was more sensitive to femoral than to tibial attachment perturbations~\autocite{hosseininasab2020length}.
+Locating the femoral attachments may deserve particular attention: in a single-subject imaging-based study of ultra-congruent knee replacement, collateral ligament elongation was more sensitive to femoral than to tibial attachment perturbations~\autocite{hosseininasab2020length}.
 Where neither additional load magnitudes nor better attachment information is available, Bayesian calibration with informative priors could report the remaining uncertainty rather than a single parameter set~\autocite{kennedy2001bayesian,razu2023bayesian}.
 
 In the intended surgical use, a model would be personalized during an instrumented examination with trial components to help evaluate the mechanical consequences of a proposed adjustment.
@@ -109,7 +109,7 @@ Our study has several limitations.
 The model is a rigid-body simplification with straight, tension-only ligament bundles, no wrapping, and a simplified posterolateral restraint.
 Adding model detail would not by itself resolve the identifiability problem, because it may introduce further unknowns~\autocite{transtrum2015perspective}.
 Sharing parameters within each group suppressed bundle-specific differences; for example, PCL bundles have different flexion-dependent recruitment patterns~\autocite{amis2006anatomy}.
-The per-bundle stiffness ranges were not validated against tissue tests, and the comparisons of measurement sets remain conditional on this parameterization.
+The per-bundle stiffness ranges were not validated against tissue tests, and how the measurement sets compare remains conditional on this parameterization.
 We fixed implant geometry and component alignment, although alignment can affect knee mechanics~\autocite{smith2016influence}.
 
 All data were synthetic, and the IE laxity of the model differed substantially from reported native-knee values~\autocite{roth2015native} and showed marked IE asymmetry, particularly in flexion.
@@ -117,8 +117,8 @@ These comparisons provide context rather than validation, because joint anatomy,
 The simplified ligament geometry and posterolateral restraint may contribute to these differences.
 The preload, the independent measurement-noise levels, and the attachment-perturbation distribution were assumed, while applied loads and flexion angles were treated as exact.
 The noise model omitted correlations arising from shared reference poses or registration, although doubling all noise standard deviations preserved the ranking of measurement sets (supplementary material).
-Calibration was evaluated on 50 test knees with one noise realization per knee, and our results concern passive model calibration rather than postoperative function.
-Experimental validation against laxity measurements of replaced knees therefore remains necessary, for example with cadaveric measurements of the kind used for specimen-specific calibration~\autocite{harris2016combined,ewing2016estimating}, ideally combined with tensile tests of the same ligaments~\autocite{butler1986comparison}.
+We evaluated calibration on 50 test knees with one noise realization per knee, and our results concern passive model calibration rather than postoperative function.
+The model therefore still needs to be validated against laxity measured in replaced knees, for example in cadaveric experiments of the kind used for specimen-specific calibration~\autocite{harris2016combined,ewing2016estimating}, ideally combined with tensile tests of the same ligaments~\autocite{butler1986comparison}.
 
 %% ------------------------------------------------------------------------------
 \section{Conclusion}
