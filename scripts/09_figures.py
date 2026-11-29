@@ -109,6 +109,7 @@ def knee_view(ax: plt.Axes, parts: dict, view: str, fs: float = 9.0, origins: bo
     ax.plot(x0t, by, marker="." if ds > 0 else "x", ms=2.6 if ds > 0 else 2.6, mec="#303030", mfc="#303030",
             mew=0.6, zorder=7)
     ax.text(x0t - hs * 6.0, by, f"${names[dax]}$", fontsize=8, ha="center", va="center")
+    LW = 34.0
     items = sorted(((BUNDLES[n][2][hax] * hs, BUNDLES[n][2][2], n) for n in labeled), key=lambda q: q[1])
     used = {"L": [], "R": []}
     for hx, vz, n in items:
@@ -117,9 +118,10 @@ def knee_view(ax: plt.Axes, parts: dict, view: str, fs: float = 9.0, origins: bo
         while any(abs(ty - u) < 12 for u in used[side]):
             ty += 12
         used[side].append(ty)
-        tx = -97 if side == "L" else 97
+        # labels on each side end in one vertical line next to their leaders; LW fits the widest label
+        tx = -97 + LW if side == "L" else 97 - LW
         ax.annotate(_BL[n], xy=(hx, vz), xytext=(tx, ty), fontsize=fs, color=HUE[BUNDLES[n][0]],
-                    ha="left" if side == "L" else "right", va="center",
+                    ha="right" if side == "L" else "left", va="center",
                     arrowprops=dict(arrowstyle="-", lw=0.4, color="#808080", shrinkA=1.5, shrinkB=2))
 
 
