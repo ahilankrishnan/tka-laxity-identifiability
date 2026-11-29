@@ -129,7 +129,7 @@ def fig1() -> None:
     from knee.geometry3d import build
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch as FBP
     parts = build()
-    FT, FL, FB = 12, 9, 8.5          # titles, labels, box text (as in Figures 2 and 3)
+    FT, FL, FB = 12, 9, 9.5          # titles, labels, box text
     GRAY, EDGE = "#606060", "#4A4A4A"
     vw = 2.42; vh = vw * 122 / 168; gap = 0.36; hb = 2.30
     y0 = hb + 0.42
@@ -193,7 +193,7 @@ def fig1() -> None:
     axb = fig.add_axes([0.02 / W, 0.03 / H, wb / W, hb_ax / H])
     axb.set_xlim(0, wb); axb.set_ylim(0, hb_ax); axb.axis("off")
     arr = dict(arrowstyle="-|>,head_length=5.5,head_width=2.8", lw=1.0, color=EDGE, shrinkA=0, shrinkB=0, mutation_scale=1)
-    BH = 0.34
+    BH = 0.38
 
     def box(x0: float, x1: float, yc_: float, s_: str, fc: str = "#F2F3F5") -> None:
         """Rounded workflow box from x0 to x1 (in) centered at height yc_ (in)."""
@@ -229,7 +229,7 @@ def fig1() -> None:
     axb.text(0.10, ys - 0.06, r"\underline{intended surgical use}", fontsize=FL, ha="left", va="top", color=GRAY)
     y3 = ys / 2 - 0.04
     S = ((0.55, 2.05), (2.45, 3.95), (4.35, 6.36))
-    for k, s_ in enumerate(("instrumented trial examination", "model update", "predict effects of an adjustment\n(e.g., insert thickness)")):
+    for k, s_ in enumerate(("instrumented trial\nexamination", "model update", "predict effects of an adjustment\n(e.g., insert thickness)")):
         box(*S[k], y3, s_, fc="white")
         if k:
             arrow((S[k - 1][1], y3), (S[k][0], y3))
