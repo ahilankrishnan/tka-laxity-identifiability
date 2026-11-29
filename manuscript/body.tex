@@ -77,7 +77,7 @@ For a prescribed flexion angle $\alpha$, a tibial point $\ten{p}_\mathrm{T}$ in 
 \ten{p}_\mathrm{F} = \ten{R}_y(\alpha)\;\bigl[\,\ten{R}_x(\beta)\;\ten{R}_z(\gamma)\;\ten{p}_\mathrm{T} + \ten{u}\,\bigr].
 \label{eq:pose}
 \end{equation}
-Here, $\ten{u} = [u_\mathrm{AP}, u_\mathrm{ML}, u_\mathrm{PD}]$ is the vector from the femoral to the tibial origin in the flexed femoral frame, $\beta$ is varus rotation about the floating axis perpendicular to the flexion axis and the tibial long axis, and $\gamma$ is internal rotation about the tibial long axis.
+Here, $\ten{u} = [u_\mathrm{AP}, u_\mathrm{ML}, u_\mathrm{PD}]$ is the vector from the femoral to the tibial origin in the flexed femoral frame, with AP, medial--lateral (ML), and proximal--distal (PD) components, $\beta$ is varus rotation about the floating axis perpendicular to the flexion axis and the tibial long axis, and $\gamma$ is internal rotation about the tibial long axis.
 This rotation sequence matches the joint coordinate system of \textcite{grood1983joint}, whereas $\ten{u}$ is resolved in the flexed femoral frame rather than along its translation axes.
 At each flexion angle, static equilibrium determined these five coordinates, $\ten{q} = [\ten{u}, \beta, \gamma]$.
 
@@ -113,7 +113,7 @@ The reference pose is a fixed geometric pose at full extension, with the tibial 
 The reference strain $\varepsilon_\mathrm{r}$ is the bundle strain in this pose, so that $k$ and $\varepsilon_\mathrm{r}$ together determine the bundle force in this pose.
 We selected idealized attachment sites informed by anatomical descriptions~\autocite{laprade2007anatomy,laprade2003posterolateral,claes2013anatomy,amis2006anatomy}, and the implemented coordinates are listed in \autoref{tab:bundles}.
 Because $l_\mathrm{r}$ was computed from the attachment sites of each knee, perturbed attachment sites (\autoref{sec:population}) changed $l_\mathrm{r}$ and $l_0$, and $\varepsilon_\mathrm{r}$ always denoted the reference-pose strain of that knee.
-The bundles formed four groups, the medial collateral ligament (MCL), lateral collateral ligament (LCL), posterior cruciate ligament (PCL), and capsule (CAP), and the bundles of each group shared one stiffness and one reference strain (\autoref{tab:bundles}).
+The bundles formed four groups, the MCL, LCL, PCL, and CAP, and the bundles of each group shared one stiffness and one reference strain (\autoref{tab:bundles}).
 This yields eight unknown parameters, $\ten{\vartheta} = [k_\mathrm{MCL}; \varepsilon_{\mathrm{r},\mathrm{MCL}}; k_\mathrm{LCL}; \varepsilon_{\mathrm{r},\mathrm{LCL}}; k_\mathrm{PCL}; \varepsilon_{\mathrm{r},\mathrm{PCL}}; k_\mathrm{CAP}; \varepsilon_{\mathrm{r},\mathrm{CAP}}]$.
 
 \input{tab_bundles}
@@ -138,7 +138,7 @@ At flexion angles of \SIlist{0;30;60;90}{\degree}, we applied anterior and poste
 The compression-only equilibrium was found at full extension and carried to each flexion angle by the same incremental procedure.
 Laxity was the change of the corresponding coordinate from the compression-only equilibrium at the same flexion angle.
 To represent an idealized gap assessment, the gap test transitioned from the axial compression to a distraction force of \SI{100}{\newton} at the center of each compartment.
-The AP, medial--lateral, and IE coordinates were held at their compression-only values, while proximal translation and varus rotation were free.
+The AP, ML, and IE coordinates were held at their compression-only values, while proximal translation and varus rotation were free.
 The medial and lateral joint gaps were the minimum separations between the condyle and the insert in each compartment.
 These implant-surface gaps were a surrogate for intraoperative distraction rather than the space between resected bone surfaces.
 The full examination thus comprised 32 measurements, namely six laxities (anterior, posterior, varus, valgus, internal, and external) and two gaps at each of the four flexion angles.

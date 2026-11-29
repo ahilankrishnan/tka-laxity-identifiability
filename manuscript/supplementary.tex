@@ -52,7 +52,7 @@ Reference strain $\varepsilon_\mathrm{r}$ [\si{\percent}] & nominal knee & 4 & 4
 \subsection*{Equilibrium solver}
 
 All equilibrium calculations used the same Newton solver, with the residual Jacobian of \autoref{eq:equilibrium} computed by forward differences.
-Each Newton step was limited to \SI{2}{\milli\meter} for AP and medial--lateral translation, \SI{1}{\milli\meter} for proximal translation, and \SIlist{0.05;0.1}{\radian} for varus and internal rotation, respectively.
+Each Newton step was limited to \SI{2}{\milli\meter} for AP and ML translation, \SI{1}{\milli\meter} for proximal translation, and \SIlist{0.05;0.1}{\radian} for varus and internal rotation, respectively.
 Iterations stopped when the largest free-coordinate residual fell below \SI{1e-4}{\newton} or after 60 iterations, and a solution was accepted if this residual was below \SI{0.01}{\newton}, with moments divided by a length scale of \SI{25}{\milli\meter}.
 The initial seating equilibrium was found under \SI{10}{\newton} compression, and the compression was then increased to \SI{50}{\newton}.
 Subsequent calculations interpolated between the starting and the requested loads or flexion angles, with the starting equilibrium first re-evaluated.
