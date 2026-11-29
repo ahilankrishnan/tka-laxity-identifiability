@@ -380,7 +380,7 @@ def fig2() -> None:
     trf = ax0.get_yaxis_transform()
     xf = -1.04 / wa
     for name, r0, r1 in fam:
-        ax0.plot([xf, xf], [r0 - 0.38, r1 + 0.38], color="#606060", lw=0.8, transform=trf, clip_on=False)
+        ax0.plot([xf, xf], [r0 - 0.47, r1 + 0.47], color="#606060", lw=0.8, transform=trf, clip_on=False)
         ax0.text(xf - 0.05 / wa, (r0 + r1) / 2, name, fontsize=9.5, ha="right", va="center", color="#303030",
                  transform=trf, linespacing=0.95)
     ax0.set_title("Fisher identifiability index", fontsize=12)
