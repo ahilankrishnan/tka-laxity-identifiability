@@ -215,7 +215,7 @@ def fig1() -> None:
     box(*P, y1, "sampled ligament parameters")
     box(*E, y1, "virtual laxity examination\nwith measurement noise")
     arrow((P[1], y1), (E[0], y1))
-    xe, yb_ = (E[0] + E[1]) / 2, (y1 + y2) / 2
+    xe, yb_ = (E[0] + E[1]) / 2, y1 - BH / 2 - 0.065   # branch close below the examination box
     axb.plot([xe, xe], [y1 - BH / 2, yb_], color=EDGE, lw=1.0)
     xf = (F[0] + F[1]) / 2
     axb.plot([xf, xe], [yb_, yb_], color=EDGE, lw=1.0)
