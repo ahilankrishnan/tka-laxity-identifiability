@@ -1,14 +1,14 @@
 \begin{abstract}
 Soft-tissue imbalance after total knee arthroplasty can compromise joint stability, and surgeons therefore balance the soft tissues during surgery.
-Patient-specific knee models could support this soft-tissue balancing by predicting how a proposed adjustment changes joint balance.
-Such predictions require ligament parameters inferred from measurements available during surgery.
+Patient-specific knee models could support this balancing by predicting how a proposed adjustment changes joint balance.
+Such predictions require ligament parameters inferred from intraoperative measurements.
 We therefore asked which intraoperative measurements constrain these parameters.
-To address this question, we built a rigid-body model of a cruciate-retaining knee replacement with nonlinear ligament bundles and simulated a virtual laxity examination of joint gaps and anterior--posterior, varus--valgus, and internal--external laxity across flexion.
-We then compared measurement sets by local Fisher information analysis and calibrated the model by bounded nonlinear least squares to infer the parameters and predict laxity under held-out load cases.
-The simulations showed that joint gaps alone primarily constrained the medial collateral ligament reference strain and provided little information about stiffness.
-Adding laxity measurements in all three planes across flexion improved parameter identifiability, although stiffness and reference strain remained coupled.
-Models calibrated to the full examination of gaps and laxities predicted held-out passive laxity more accurately, but their parameter errors remained comparable to those of the prior center, defined as the midpoint of each normalized parameter range.
-Using the true ligament attachment sites reduced the normalized parameter root-mean-square error from 0.30 to 0.16.
+We built a rigid-body model of a cruciate-retaining knee replacement with nonlinear ligament bundles and simulated a virtual laxity examination of joint gaps and anterior--posterior, varus--valgus, and internal--external laxity across flexion.
+We compared measurement sets by local Fisher information analysis, and we calibrated the model by bounded nonlinear least squares to infer the parameters and predict laxity under held-out load cases.
+Joint gaps alone constrained mainly the medial collateral ligament reference strain and gave little information about stiffness.
+Adding laxity measurements in all three planes across flexion improved parameter identifiability, but stiffness and reference strain remained coupled.
+Calibrating the model to the full examination of gaps and laxities reduced held-out laxity errors, but parameter errors remained comparable to those of the prior center, the midpoint of each normalized parameter range.
+Supplying the true ligament attachment sites reduced the normalized parameter root-mean-square error from 0.30 to 0.16.
 Our findings highlight the value of multiplanar measurements and accurate attachment-site information for advancing patient-specific knee model calibration toward intraoperative decision support.
 \end{abstract}
 
@@ -18,35 +18,33 @@ Our findings highlight the value of multiplanar measurements and accurate attach
 %% ------------------------------------------------------------------------------
 \section{Introduction}
 
-In 2020, about 595 million people worldwide had osteoarthritis, most commonly of the knee, and knee cases are projected to rise by about \SI{75}{\percent} by 2050~\autocite{gbd2023osteoarthritis}.
-Total knee arthroplasty is the standard treatment for end-stage knee osteoarthritis.
-However, a systematic review estimated that about \SI{10}{\percent} of patients remain dissatisfied after surgery~\autocite{defrance2023dissatisfied}.
-Instability is a common reason for revision, including within two years of surgery~\autocite{brown2022evolving,athwal2014clinical}.
+In 2020, about 595 million people worldwide had osteoarthritis, most commonly of the knee, and projections show knee cases rising by about \SI{75}{\percent} by 2050~\autocite{gbd2023osteoarthritis}.
+Total knee arthroplasty is the standard treatment for end-stage knee osteoarthritis, but a systematic review estimated that about \SI{10}{\percent} of patients remain dissatisfied after surgery~\autocite{defrance2023dissatisfied}.
+Instability is a common reason for revision, including revision within two years of surgery~\autocite{brown2022evolving,athwal2014clinical}.
 To provide stability while preserving knee motion, surgeons balance the soft tissues during surgery.
-They assess joint gaps and laxity through flexion and, to correct excessive tightness or laxity, may adjust bone resections, component position, or insert thickness and may release tight soft tissues~\autocite{daines2014gap,sheth2017surgical}.
-However, joint gaps describe only the joint opening under distraction and do not fully characterize the restraint of the knee under anterior--posterior (AP), varus--valgus (VV), and internal--external (IE) loading~\autocite{markolf1976stiffness,athwal2014clinical}.
+They assess joint gaps and laxity through flexion, and they correct excessive tightness or laxity by adjusting bone resections, component position, or insert thickness or by releasing tight soft tissues~\autocite{daines2014gap,sheth2017surgical}.
+However, joint gaps describe only the joint opening under distraction, whereas the knee also restrains anterior--posterior (AP), varus--valgus (VV), and internal--external (IE) motion~\autocite{markolf1976stiffness,athwal2014clinical}.
 
 Computational knee models can estimate this multiplanar restraint before the surgeon commits to an adjustment.
-They can quantify the mechanical consequences of surgical choices such as component rotation~\autocite{thompson2011biomechanical}, and modeling studies show that both component alignment and ligament properties influence tibiofemoral contact forces~\autocite{smith2016influence}.
+They quantify the mechanical consequences of surgical choices such as component rotation~\autocite{thompson2011biomechanical}, and modeling studies show that both component alignment and ligament properties influence tibiofemoral contact forces~\autocite{smith2016influence}.
 Patient-specific models may therefore help surgeons evaluate balancing adjustments~\autocite{amiri2012computational}.
-Personalizing such a model during surgery requires measuring the applied loads and the resulting joint motion.
-Sensor-instrumented trial components already quantify compartment loading during surgery~\autocite{gustke2014increased}, and an instrumented examination could add the loads and motions needed to calibrate the model.
-A model calibrated to these measurements could then predict passive laxity at other flexion angles.
-With further validation, it could also estimate how a thicker insert would alter restraint before that insert is selected.
-In such models, ligament stiffness and reference strain govern the ligament force response~\autocite{blankevoort1991ligament}, but neither is directly measurable during surgery.
-These parameters are therefore inferred to personalize model predictions rather than as clinical endpoints in themselves~\autocite{ewing2016estimating}.
+To personalize such a model during surgery, the surgical team must measure the applied loads and the resulting joint motion.
+Sensor-instrumented trial components quantify compartment loading during surgery~\autocite{gustke2014increased}, and an instrumented examination could add the loads and motions needed to calibrate the model.
+A model calibrated to these measurements could then predict passive laxity at other flexion angles and, after further validation, estimate how a thicker insert would alter restraint before the surgeon selects it.
+In such models, ligament stiffness and reference strain govern the ligament force response~\autocite{blankevoort1991ligament}, but both elude direct measurement during surgery.
+Calibration must therefore infer them, and the inferred values personalize model predictions rather than serve as clinical endpoints~\autocite{ewing2016estimating}.
 
-Computational models have been calibrated to measured knee laxity to estimate specimen-specific ligament parameters~\autocite{harris2016combined,ewing2016estimating}.
-However, close agreement with measured laxity does not establish that the fitted parameters are unique or accurate.
-Previous knee-model studies have examined how measurement uncertainty affects ligament-property estimates~\autocite{andersen2021measurement} and quantified parameter and prediction uncertainty by Bayesian calibration~\autocite{razu2023bayesian}.
-Locating the attachment sites adds another source of uncertainty, because these sites can be difficult to identify in magnetic resonance images~\autocite{rachmat2014generating}, and the fitted parameters may compensate for attachment mismatch.
+Previous studies have calibrated computational models to measured joint laxity to estimate specimen-specific ligament and capsule parameters~\autocite{harris2016combined,ewing2016estimating,ananthakrishnan2023computational}.
+However, close agreement with measured laxity leaves open whether the fitted parameters are unique or accurate.
+Knee-model studies have examined how measurement uncertainty affects ligament-property estimates~\autocite{andersen2021measurement} and have quantified parameter and prediction uncertainty by Bayesian calibration~\autocite{razu2023bayesian}.
+Attachment sites add another source of uncertainty: they can be difficult to identify in magnetic resonance images~\autocite{rachmat2014generating}, and the fitted parameters may compensate for attachment mismatch.
 Before interpreting a calibrated model or using it to guide an adjustment, we therefore need to know which parameter combinations a measurement set constrains.
-Local Fisher information analysis characterizes these parameter combinations under specified model and noise assumptions~\autocite{gutenkunst2007universally,transtrum2015perspective}.
+Local Fisher information analysis identifies these parameter combinations under specified model and noise assumptions~\autocite{gutenkunst2007universally,transtrum2015perspective}.
 
 In this study, we used a cruciate-retaining knee replacement model to assess how joint gaps and multiplanar laxity measurements across flexion constrain ligament stiffness and reference strain.
 We compared measurement sets by local Fisher information analysis, calibrated the model by bounded nonlinear least squares, and tested how well the fits recovered the parameters and predicted passive laxity under held-out load cases (\autoref{fig:overview}).
-We also examined how attachment mismatch affects the way the fitted parameters should be interpreted.
-We show how local parameter precision in this knee replacement model depends on the measurement set, and we use calibration tests to distinguish recovering the parameters from predicting held-out laxity.
+We also examined how attachment mismatch affects what the fitted parameters represent.
+Together, these analyses distinguish recovering the parameters from predicting held-out laxity, two goals that agreement with measured laxity can conflate.
 
 \begin{figure}[tbp]
 \centering
@@ -149,7 +147,7 @@ To construct the virtual knee population, we sampled the stiffnesses log-uniform
 To represent uncertainty in locating the attachment sites~\autocite{rachmat2014generating}, we perturbed each attachment coordinate independently by Gaussian noise with an assumed standard deviation of \SI{1.5}{\milli\meter}.
 
 We simulated \num{10000} knees to characterize the forward model (Supplementary \autoref{fig:forward}) and, independently, 500 test knees.
-An examination counted as converged only if every equilibrium in it met the acceptance rule above, and knees whose examination did not converge were excluded.
+An examination counted as converged only if every equilibrium in it met the acceptance rule above, and we excluded knees whose examination failed to converge.
 The examinations of 492 test knees and \num{9932} characterization knees converged.
 Low MCL or PCL reference strains were more frequent among the excluded characterization knees: in \SI{85}{\percent}, at least one of these reference strains lay in the lowest quarter of its prior range, compared with \SI{43}{\percent} of the converged knees.
 We used the converged test knees for the Fisher analysis and, for least-squares calibration, the first 50 knees whose examination and noise-free held-out simulations both converged.
@@ -180,7 +178,7 @@ To determine which measurements constrain which parameters, we compared nine mea
 For each test knee, we computed the sensitivity matrix $\ten{J} = \partial \ten{y}/\partial \hat{\ten{\vartheta}}$ of the measurements $\ten{y}$ with respect to the normalized parameters $\hat{\ten{\vartheta}}$.
 To compare parameters with different units, we normalized each parameter by mapping its prior range to the unit interval, logarithmically for stiffness and linearly for reference strain.
 We computed $\ten{J}$ by central differences with a step of $0.02$.
-Perturbed points were not clipped to the prior range, because the model remains defined just outside it.
+Perturbed points could leave the prior range, because the model remains defined just outside it.
 A sensitivity matrix was used only if every perturbed examination converged, which excluded one knee and left 491 knees.
 The uniform prior on the unit interval has variance $1/12$, so a Gaussian with the same variance has precision 12.
 Approximating the prior by this Gaussian gives the linearized posterior covariance
@@ -191,7 +189,7 @@ Approximating the prior by this Gaussian gives the linearized posterior covarian
 where $\ten{\Sigma}$ is the diagonal noise covariance and $\ten{J}^\mathrm{T}\ten{\Sigma}^{-1}\ten{J}$ is the Fisher information~\autocite{gutenkunst2007universally,transtrum2015perspective}.
 We quantified how much the measurements locally reduced each parameter standard deviation relative to this moment-matched Gaussian prior with the identifiability index $I_j = 1 - \sqrt{C_{jj}}/\sqrt{1/12}$.
 From $\ten{C}$, we also obtained the local correlation between log stiffness and reference strain of each ligament group.
-The attachment sites of each knee were held fixed, so the analysis assumes known attachment sites and does not account for attachment uncertainty.
+The attachment sites of each knee were held fixed, so the analysis assumes known attachment sites and omits attachment uncertainty.
 
 \subsection{Calibration by bounded nonlinear least squares}
 
@@ -210,7 +208,7 @@ To isolate the effect of attachment mismatch, we also repeated the full-examinat
 
 \subsection{Predictions under held-out load cases}
 
-To test whether calibrated models predict conditions outside the examination, we used the fitted parameters to predict laxity at \SIlist{15;45;75}{\degree} flexion and under three combined loads at \SI{45}{\degree}, none of which we used for calibration.
+To test whether calibrated models predict conditions outside the examination, we used the fitted parameters to predict laxity at \SIlist{15;45;75}{\degree} flexion and under three combined loads at \SI{45}{\degree}, all excluded from calibration.
 Each combined load applied two load components at once: a varus moment of \SI{10}{\newton\meter} with an internal moment of \SI{3}{\newton\meter}, a valgus moment with an external moment of the same magnitudes, and an anterior force of \SI{100}{\newton} with an internal moment of \SI{3}{\newton\meter}, each with the \SI{50}{\newton} compression.
 For each of AP, VV, and IE, the nine held-out outputs were the two load directions at three flexion angles and the corresponding coordinate under each of the three combined loads.
 The reference values used the true parameters and true attachment sites of each knee without measurement noise.
