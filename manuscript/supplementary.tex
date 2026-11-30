@@ -64,9 +64,9 @@ The solve was rejected if the starting equilibrium failed or if an increment fai
 \subsection*{Sensitivity to loading-path refinement}
 
 For 80 test knees, we halved the coordinate-change limits and the initial, maximum, and minimum load-factor increments of the solver, which also lowered the initial seating compression from \SI{10}{\newton} to \SI{5}{\newton}.
-No knee converged with only one setting, and for the 79 knees that converged with both, every measurement changed by less than \SI{1e-5}{\milli\meter} or \SI{1e-5}{\degree}, far below the assumed measurement noise.
+Every knee that converged with one setting also converged with the other, and for the 79 knees that converged with both, every measurement changed by less than \SI{1e-5}{\milli\meter} or \SI{1e-5}{\degree}, far below the assumed measurement noise.
 The held-out predictions of the 150 retained fits changed by less than the same bound.
-No valid sensitivity matrix exceeded the screening threshold of 300 for the absolute noise-normalized sensitivity.
+All valid sensitivity matrices stayed below the screening threshold of 300 for the absolute noise-normalized sensitivity.
 
 \subsection*{Robustness of the Fisher analysis}
 
@@ -102,4 +102,4 @@ true parameters, nominal attachment sites & 0.87 (0.54--1.46) & 0.66 (0.43--1.01
 All 150 full-examination fits with nominal attachment sites and all 150 with true attachment sites stopped on a SciPy convergence criterion after at most 104 optimizer evaluations, well within the budget of 500.
 Of the 150 gaps-only fits, 148 stopped on a convergence criterion and two reached the budget.
 One of these two had the lowest fit error of its knee and was retained, because the selection rule requires only that the equilibrium evaluation of the endpoint succeed, not that the optimizer converge.
-No start was rejected for a failed or nonfinite equilibrium evaluation.
+Every equilibrium evaluation of every start succeeded and returned finite values.
