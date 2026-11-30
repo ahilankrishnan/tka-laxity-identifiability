@@ -156,7 +156,7 @@ def fig1() -> None:
     axk.set_xlim(0, 100); axk.set_ylim(0, 100); axk.axis("off")
     XI, XT = 18, 31   # icon center and text start, clear of the numbered circles at x = 3
     axk.text(0, 100, "ligaments", fontsize=FT, ha="left", va="top")
-    axk.plot([0, 100], [94.3, 94.3], color="#B0B0B0", lw=0.5)
+    axk.plot([0, 100], [95.3, 95.3], color="#B0B0B0", lw=0.5)
     ly = [90.3, 86.0, 81.7, 77.4, 73.1, 68.8]
     axk.plot(XI, ly[0], "o", ms=MS_ATT, mfc="k", mec="k", mew=0.4)
     axk.plot(XI, ly[1], "s", ms=MS_ATT * 0.9, mfc="white", mec="k", mew=0.7)
@@ -165,7 +165,7 @@ def fig1() -> None:
     for yy, s_ in zip(ly, ["femoral site", "distal site"] + [GLAB[g] for g in GROUPS]):
         axk.text(XT, yy, s_, ha="left", va="center", fontsize=FL)
     axk.text(0, 62, "virtual laxity\nexamination", fontsize=FT, ha="left", va="top", linespacing=1.0)
-    axk.plot([0, 100], [51.0, 51.0], color="#B0B0B0", lw=0.5)
+    axk.plot([0, 100], [53.4, 53.4], color="#B0B0B0", lw=0.5)
     c = "#303030"
     hd = "head_length=2.6,head_width=1.3"
     two = dict(arrowstyle=f"<|-|>,{hd}", lw=0.8, color=c, mutation_scale=1, shrinkA=0, shrinkB=0)
