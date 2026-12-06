@@ -1,0 +1,53 @@
+\documentclass{article}
+
+% Cross-references to the main paper (equations, figures, and tables) are read from main.aux.
+% On Overleaf, latexmkrc compiles main.tex first; locally, compile main.tex before this file.
+\usepackage{xr-hyper}
+\makeatletter
+\newcommand*{\addFileDependency}[1]{\typeout{(#1)}\@addtofilelist{#1}\IfFileExists{#1}{}{\typeout{No file #1.}}}
+\makeatother
+\newcommand*{\myexternaldocument}[1]{\externaldocument{#1}\addFileDependency{#1.tex}\addFileDependency{#1.aux}}
+\myexternaldocument{main}
+
+\usepackage{command_template}
+\usepackage{bm}
+\usepackage{placeins}
+\usepackage{caption}
+\usepackage{booktabs}
+\setlength{\heavyrulewidth}{1.5pt}
+\captionsetup[table]{position=top}
+\usepackage{textcomp}
+\usepackage{hyperref}
+\usepackage[modulo]{lineno}
+\usepackage{microtype}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{1.5pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\sisetup{list-final-separator = {, and }, list-pair-separator = { and }}
+
+\begin{document}
+
+\title{Supplementary material for\\Which intraoperative measurements constrain ligament properties in knee arthroplasty?}
+
+\author{
+Ahilan Anantha Krishnan$^{1,*}$, Yashar Behnam$^{2}$, Chadd W. Clary$^{2}$\\
+$^{1}$Department of Aerospace and Mechanical Engineering, University of Notre Dame, Notre Dame, IN 46556, USA\\
+$^{2}$Department of Mechanical and Materials Engineering, University of Denver, Denver, CO 80208, USA\\
+}
+
+\date{}
+
+\maketitle
+
+\begingroup
+\renewcommand{\thefootnote}{*}
+\footnotetext{Corresponding author\\
+\emph{Email addresses}: aanantha@nd.edu, ahilan.ananthakrishnan@du.edu}
+\endgroup
+
+\linenumbers
+\modulolinenumbers[1]
+\input{supplementary}
+
+\end{document}

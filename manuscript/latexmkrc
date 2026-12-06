@@ -1,0 +1,8 @@
+# Lets supplementary_material.tex read the labels of main.tex (xr-hyper): when main.aux is
+# missing or out of date, compile main.tex first. Used by Overleaf and by local latexmk runs.
+add_cus_dep('tex', 'aux', 0, 'makeexternaldocument');
+sub makeexternaldocument {
+    if (!($root_filename eq $_[0])) {
+        system("latexmk -cd -pdf \"$_[0]\"");
+    }
+}
