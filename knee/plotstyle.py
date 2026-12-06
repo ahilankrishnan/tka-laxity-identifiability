@@ -17,8 +17,8 @@ LW_DATA = 1.6   # data line width
 #   shade (light to dark) = calibration condition, the same three levels in every figure (COND_SHADE),
 #   neutral grays = quantitative indices and comparisons of calibration conditions (COND_GRAY),
 #   loading-mode accents = AP, VV and IE tests.
-HUE = {"MCL": "#2284C2", "LCL": "#E15A67", "PCL": "#14A280", "CAP": "#8C6EB8",
-       "AP": "#8C510A", "VV": "#D97706", "IE": "#C2185B", "gapM": "#2284C2", "gapL": "#E15A67",
+HUE = {"MCL": "#0A8CF0", "LCL": "#F7404F", "PCL": "#00B98A", "CAP": "#A64DF2",
+       "AP": "#8C510A", "VV": "#D97706", "IE": "#C2185B", "gapM": "#0A8CF0", "gapL": "#F7404F",
        "gray": "#5A5A5A", "slate": "#3F5068"}
 COND_SHADE = (0.3, 0.65, 1.0)                    # least, intermediate and most calibration information
 COND_GRAY = ("#B8B8B8", "#6E6E6E", "#222222")    # the same three levels in neutral gray (legends, Fig. 3B)
