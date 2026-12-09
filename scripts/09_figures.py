@@ -194,45 +194,53 @@ def fig1() -> None:
     wb, hb_ax = W - 0.04, hb - 0.12
     axb = fig.add_axes([0.02 / W, 0.03 / H, wb / W, hb_ax / H])
     axb.set_xlim(0, wb); axb.set_ylim(0, hb_ax); axb.axis("off")
-    arr = dict(arrowstyle="-|>,head_length=5.5,head_width=2.8", lw=1.0, color=EDGE, shrinkA=0, shrinkB=0, mutation_scale=1)
-    BH = 0.38
+    # flowchart style: tinted inputs, light gray process boxes, white outputs with a heavier frame, gray
+    # arrows, and light filled group panels; every color comes from the manuscript palette
+    INK, LINE = "#303030", "#606060"
+    F_IN, F_PROC, F_PANEL = mix(HUE["slate"], "#FFFFFF", 0.80), "#F2F3F5", mix(HUE["slate"], "#FFFFFF", 0.96)
+    arr = dict(arrowstyle="-|>,head_length=5.0,head_width=2.4", lw=0.9, color=LINE, shrinkA=0, shrinkB=0, mutation_scale=1)
+    BH = 0.40
 
-    def box(x0: float, x1: float, yc_: float, s_: str, fc: str = "#F2F3F5") -> None:
-        """Rounded workflow box from x0 to x1 (in) centered at height yc_ (in)."""
-        axb.add_patch(FBP((x0, yc_ - BH / 2), x1 - x0, BH, boxstyle="round,pad=0,rounding_size=0.05", fc=fc, ec=EDGE, lw=0.6))
-        axb.text((x0 + x1) / 2, yc_, s_, ha="center", va="center", fontsize=FB, linespacing=1.05)
+    def box(x0: float, x1: float, yc_: float, s_: str, fc: str = F_PROC, out: bool = False) -> None:
+        """Rounded workflow box from x0 to x1 (in) centered at height yc_ (in); out marks an output box."""
+        axb.add_patch(FBP((x0, yc_ - BH / 2), x1 - x0, BH, boxstyle="round,pad=0,rounding_size=0.06", fc=fc,
+                          ec="#222222" if out else INK, lw=1.2 if out else 0.8, zorder=2))
+        axb.text((x0 + x1) / 2, yc_, s_, ha="center", va="center", fontsize=FB, linespacing=1.05, color="#222222", zorder=3)
 
     def arrow(p0: tuple, p1: tuple) -> None:
         """Workflow arrow from p0 to p1 (in)."""
-        axb.annotate("", xy=p1, xytext=p0, arrowprops=arr)
+        axb.annotate("", xy=p1, xytext=p0, arrowprops=arr, zorder=1)
+
+    def panel(y0_: float, h_: float, title: str, dashed: bool = False) -> None:
+        """Light filled group panel with its title at the top left."""
+        axb.add_patch(FBP((0.0, y0_), wb, h_, boxstyle="round,pad=0,rounding_size=0.08", fc=F_PANEL, ec="#B8B8B8",
+                          lw=0.8, ls=(0, (3, 2)) if dashed else "-", zorder=0))
+        axb.text(0.10, y0_ + h_ - 0.06, r"\textbf{%s}" % title, fontsize=10.5, ha="left", va="top", color=INK)
 
     top = hb_ax - 0.02
-    axb.add_patch(FBP((0.0, top - 1.30), wb, 1.30, boxstyle="round,pad=0,rounding_size=0.06", fill=False, ec="#9A9A9A", lw=0.6))
-    axb.text(0.10, top - 0.06, r"\underline{current study}", fontsize=10.5, ha="left", va="top", color=GRAY)
+    panel(top - 1.30, 1.30, "current study")
     y1, y2 = top - 0.42, top - 1.02
     P, E = (0.55, 2.35), (2.85, 4.65)
     F, C, Hh = (0.55, 2.35), (2.85, 4.65), (4.95, 6.30)
-    box(*P, y1, "sampled ligament parameters")
+    box(*P, y1, "sampled ligament parameters", fc=F_IN)
     box(*E, y1, "virtual laxity examination\nwith measurement noise")
     arrow((P[1], y1), (E[0], y1))
     xe, yb_ = (E[0] + E[1]) / 2, y1 - BH / 2 - 0.065   # branch close below the examination box
-    axb.plot([xe, xe], [y1 - BH / 2, yb_], color=EDGE, lw=1.0)
+    axb.plot([xe, xe], [y1 - BH / 2, yb_], color=LINE, lw=0.9, zorder=1)
     xf = (F[0] + F[1]) / 2
-    axb.plot([xf, xe], [yb_, yb_], color=EDGE, lw=1.0)
+    axb.plot([xf, xe], [yb_, yb_], color=LINE, lw=0.9, zorder=1)
     arrow((xf, yb_), (xf, y2 + BH / 2)); arrow((xe, yb_), (xe, y2 + BH / 2))
-    box(*F, y2, "local Fisher analysis:\nidentifiability")
+    box(*F, y2, "local Fisher analysis:\nidentifiability", fc="white", out=True)
     box(*C, y2, "least-squares calibration:\nfitted parameters")
     arrow((C[1], y2), (Hh[0], y2))
-    box(*Hh, y2, "held-out\npassive laxity")
+    box(*Hh, y2, "held-out\npassive laxity", fc="white", out=True)
     # intended surgical use
     ys = top - 1.42
-    axb.add_patch(FBP((0.0, 0.0), wb, ys, boxstyle="round,pad=0,rounding_size=0.06", fill=False, ec=GRAY, lw=0.6,
-                      ls=(0, (3, 2))))
-    axb.text(0.10, ys - 0.06, r"\underline{intended surgical use}", fontsize=10.5, ha="left", va="top", color=GRAY)
+    panel(0.0, ys, "intended surgical use", dashed=True)
     y3 = ys / 2 - 0.07
     S = ((0.55, 2.05), (2.45, 3.95), (4.35, 6.36))
     for k, s_ in enumerate(("instrumented trial\nexamination", "model update", "predict effects of an adjustment\n(e.g., insert thickness)")):
-        box(*S[k], y3, s_, fc="white")
+        box(*S[k], y3, s_, fc=(F_IN, F_PROC, "white")[k], out=(k == 2))
         if k:
             arrow((S[k - 1][1], y3), (S[k][0], y3))
     save(fig, "fig1_overview")
