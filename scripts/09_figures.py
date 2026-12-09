@@ -131,7 +131,7 @@ def fig1() -> None:
     from knee.geometry3d import build
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch as FBP
     parts = build()
-    FT, FL, FB = 12, 9, 9.5          # titles, labels, box text
+    FT, FL, FB = 12, 9.5, 9.5        # titles; labels and box text share one size
     GRAY, EDGE = "#606060", "#4A4A4A"
     vw = 2.42; vh = vw * 122 / 168; gap = 0.36; hb = 2.30
     y0 = hb + 0.42
@@ -215,7 +215,7 @@ def fig1() -> None:
         """Light filled group panel with its title at the top left."""
         axb.add_patch(FBP((0.0, y0_), wb, h_, boxstyle="round,pad=0,rounding_size=0.08", fc=F_PANEL, ec="#B8B8B8",
                           lw=0.8, ls=(0, (3, 2)) if dashed else "-", zorder=0))
-        axb.text(0.10, y0_ + h_ - 0.06, r"\textbf{%s}" % title, fontsize=10.5, ha="left", va="top", color=INK)
+        axb.text(0.10, y0_ + h_ - 0.05, title, fontsize=FT, ha="left", va="top", color=INK)
 
     top = hb_ax - 0.02
     panel(top - 1.30, 1.30, "current study")
