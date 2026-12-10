@@ -246,8 +246,8 @@ def fig1() -> None:
     save(fig, "fig1_overview")
 
 
-# ---------------------------------------------------------------- figure S2
-def figS2() -> None:
+# ---------------------------------------------------------------- figure S1
+def figS1() -> None:
     """Forward behavior: neutral pose, ligament forces, gaps, and laxity bands."""
     fw = np.load(RES / "forward" / "forward.npz")
     tr = np.load(RES / "data" / "train.npz")
@@ -299,7 +299,7 @@ def figS2() -> None:
         ax.set_title(title, fontsize=12); letter(ax, s)
     # every panel keeps its own flexion range (0-120 deg for the neutral sweep, 0-90 deg for the examination)
     # and shows its own flexion ticks and label
-    save(fig, "figS2_forward")
+    save(fig, "figS1_forward")
 
 
 # ---------------------------------------------------------------- figure 2
@@ -493,6 +493,6 @@ def fig3() -> None:
 if __name__ == "__main__":
     setup()
     FIG.mkdir(parents=True, exist_ok=True)
-    for w in sys.argv[1:] or ["1", "2", "3", "S2"]:
+    for w in sys.argv[1:] or ["1", "2", "3", "S1"]:
         globals()[f"fig{w}"]()
         print("figure", w)
