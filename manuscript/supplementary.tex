@@ -1,4 +1,3 @@
-\section{Supplementary material}
 \setcounter{figure}{0}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \setcounter{table}{0}
@@ -6,36 +5,18 @@
 
 \subsection*{Forward-model characterization}
 
-With increasing flexion in the compression-only pose, the tibia of the nominal knee translated anteriorly relative to the femur, from \SIrange{2.0}{9.0}{\milli\meter} between \SI{0}{\degree} and \SI{90}{\degree}, and rotated internally from \SIrange{3}{16}{\degree}, and these trends reversed beyond \SI{100}{\degree} (\autoref{fig:forward}A).
-The MCL carried most of the ligament force in extension, the PCL took over between \SI{65}{\degree} and \SI{70}{\degree} of flexion, and the LCL slackened within the first \SI{20}{\degree} (\autoref{fig:forward}B).
-Across the \num{9932} converged characterization knees, the median lateral gap exceeded the median medial gap at every flexion angle, and varus laxity exceeded valgus laxity.
-This asymmetry is consistent with the three-bundle medial restraint and the more conforming medial dish.
-We defined the total laxity of each knee as the difference between its positive- and negative-direction outputs.
-Across the four flexion angles, the median total laxity ranged from \SIrange{8.7}{10.2}{\milli\meter} for AP, \SIrange{3.9}{9.2}{\degree} for VV, and \SIrange{22.2}{34.1}{\degree} for IE.
-External rotation exceeded internal rotation at every flexion angle.
-This asymmetry may reflect the simplified ligament geometry and posterolateral restraint of the model.
+With increasing flexion in the compression-only pose, the tibia of the nominal knee translated anteriorly relative to the femur, from \SIrange{2.0}{9.0}{\milli\meter} between \SI{0}{\degree} and \SI{90}{\degree}, and rotated internally from \SIrange{3}{16}{\degree}, and these trends reversed beyond \SI{100}{\degree} (\autoref{fig:forward}A). The MCL carried most of the ligament force in extension, the PCL took over between \SI{65}{\degree} and \SI{70}{\degree} of flexion, and the LCL slackened within the first \SI{20}{\degree} (\autoref{fig:forward}B). Across the \num{9932} converged characterization knees, the median lateral gap exceeded the median medial gap at every flexion angle, and varus laxity exceeded valgus laxity. This asymmetry follows from the model design, with three medial bundles and a more conforming medial dish. We defined the total laxity of each knee as the difference between its positive- and negative-direction outputs. Across the four flexion angles, the median total laxity ranged from \SIrange{8.7}{10.2}{\milli\meter} for AP, \SIrange{3.9}{9.2}{\degree} for VV, and \SIrange{22.2}{34.1}{\degree} for IE. External rotation exceeded internal rotation at every flexion angle. This asymmetry may reflect the simplified ligament geometry and posterolateral restraint of the model.
 
 \begin{figure}[H]
 \centering
-\includegraphics{figS2_forward.pdf}
-\caption{\textbf{The virtual knee exhibits flexion-dependent kinematics, ligament recruitment, and laxity.}
-(A)~AP translation $u_\mathrm{AP}$, varus rotation $\beta$, and internal rotation $\gamma$ of the tibia of the nominal knee in the compression-only (neutral) pose under \SI{50}{\newton}.
-Panels A and B extend to \SI{120}{\degree}, whereas panels C to F show the examination angles from \SIrange{0}{90}{\degree}.
-(B)~Ligament force $F$ of each ligament group in the neutral pose.
-(C)~Medial and lateral gaps $g$ under \SI{100}{\newton} distraction per compartment.
-Negative gaps denote overlap of the condyle with the elastic foundation of the insert.
-(D--F)~AP translation $\Delta u_\mathrm{AP}$ under \SI{100}{\newton}, VV rotation $\Delta\beta$ under \SI{10}{\newton\meter}, and IE rotation $\Delta\gamma$ under \SI{3}{\newton\meter}.
-Positive values are anterior, varus, and internal.
-In (C--F), lines show the median and bands the 5th to 95th percentiles of the \num{9932} converged characterization knees.
-The nominal knee used the nominal attachment sites and the parameters of \autoref{tab:nominal}.}
+\includegraphics{figS1_forward.pdf}
+\caption{\textbf{The virtual knee exhibits flexion-dependent kinematics, ligament recruitment, and laxity.} (A)~AP translation $u_\mathrm{AP}$, varus rotation $\beta$, and internal rotation $\gamma$ of the tibia of the nominal knee in the compression-only (neutral) pose under \SI{50}{\newton}. Panels A and B extend to \SI{120}{\degree}, whereas panels C to F show the examination angles from \SIrange{0}{90}{\degree}. (B)~Ligament force $F$ of each ligament group in the neutral pose. (C)~Medial and lateral gaps $g$ under \SI{100}{\newton} distraction per compartment. Negative gaps denote overlap of the condyle with the elastic foundation of the insert. (D--F)~AP translation $\Delta u_\mathrm{AP}$ under \SI{100}{\newton}, VV rotation $\Delta\beta$ under \SI{10}{\newton\meter}, and IE rotation $\Delta\gamma$ under \SI{3}{\newton\meter}. Positive values are anterior, varus, and internal. In (C--F), lines show the median and bands the 5th to 95th percentiles of the \num{9932} converged characterization knees. The nominal knee used the nominal attachment sites and the parameters of \autoref{tab:nominal}.}
 \label{fig:forward}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\caption{Ligament parameters of the nominal knee in \autoref{fig:forward}A,B and of the prior center.
-The prior center is the log-midpoint of the stiffness range and the midpoint of the reference-strain range in \autoref{tab:prior}.
-Stiffness is per bundle and per unit strain.}
+\caption{Ligament parameters of the nominal knee in \autoref{fig:forward}A,B and of the prior center. The prior center is the log-midpoint of the stiffness range and the midpoint of the reference-strain range in \autoref{tab:prior}. Stiffness is per bundle and per unit strain.}
 \label{tab:nominal}
 \begin{tabular}{llcccc}
 \toprule
@@ -51,34 +32,19 @@ Reference strain $\varepsilon_\mathrm{r}$ [\si{\percent}] & nominal knee & 4 & 4
 
 \subsection*{Equilibrium solver}
 
-All equilibrium calculations used the same Newton solver, with the residual Jacobian of \autoref{eq:equilibrium} computed by forward differences.
-Each Newton step was limited to \SI{2}{\milli\meter} for AP and ML translation, \SI{1}{\milli\meter} for proximal translation, and \SIlist{0.05;0.1}{\radian} for varus and internal rotation, respectively.
-Iterations stopped when the largest free-coordinate residual fell below \SI{1e-4}{\newton} or after 60 iterations, and a solution was accepted if this residual was below \SI{0.01}{\newton}, with moments divided by a length scale of \SI{25}{\milli\meter}.
-The initial seating equilibrium was found under \SI{10}{\newton} compression, and the compression was then increased to \SI{50}{\newton}.
-Subsequent calculations interpolated between the starting and the requested loads or flexion angles, with the starting equilibrium first re-evaluated.
-The gap test transitioned from the compression-only equilibrium to \SI{100}{\newton} distraction per compartment, with the three constrained coordinates held at their compression-only values.
-The load-factor increment started at 0.2 and was accepted when the residual criterion was met and no free coordinate changed by more than \SI{1}{\milli\meter} or \SI{0.03}{\radian}.
-Otherwise, the increment was halved, down to $1/4096$, and after an accepted increment, the next one could double, up to 0.2.
-The solve was rejected if the starting equilibrium failed or if an increment failed at the minimum size.
+All equilibrium calculations used the same Newton solver, with the residual Jacobian of \autoref{eq:equilibrium} computed by forward differences. Each Newton step was limited to \SI{2}{\milli\meter} for AP and ML translation, \SI{1}{\milli\meter} for proximal translation, and \SIlist{0.05;0.1}{\radian} for varus and internal rotation, respectively. Iterations stopped when the largest free-coordinate residual fell below \SI{1e-4}{\newton} or after 60 iterations, and a solution was accepted if this residual was below \SI{0.01}{\newton}, with moments divided by a length scale of \SI{25}{\milli\meter}. The initial seating equilibrium was found under \SI{10}{\newton} compression, and the compression was then increased to \SI{50}{\newton}. Subsequent calculations interpolated between the starting and the requested loads or flexion angles, with the starting equilibrium first re-evaluated. The gap test transitioned from the compression-only equilibrium to \SI{100}{\newton} distraction per compartment, with the three constrained coordinates held at their compression-only values. The load-factor increment started at 0.2 and was accepted when the residual criterion was met and no free coordinate changed by more than \SI{1}{\milli\meter} or \SI{0.03}{\radian}. Otherwise, the increment was halved, down to $1/4096$, and after an accepted increment, the next one could double, up to 0.2. The solve was rejected if the starting equilibrium failed or if an increment failed at the minimum size.
 
 \subsection*{Sensitivity to loading-path refinement}
 
-For 80 test knees, we halved the coordinate-change limits and the initial, maximum, and minimum load-factor increments of the solver, which also lowered the initial seating compression from \SI{10}{\newton} to \SI{5}{\newton}.
-No knee converged with only one setting, and for the 79 knees that converged with both, every measurement changed by less than \SI{1e-5}{\milli\meter} or \SI{1e-5}{\degree}, far below the assumed measurement noise.
-The held-out predictions of the 150 retained fits changed by less than the same bound.
-No valid sensitivity matrix exceeded the screening threshold of 300 for the absolute noise-normalized sensitivity.
+For 80 test knees, we halved the coordinate-change limits and the initial, maximum, and minimum load-factor increments of the solver, which also lowered the initial seating compression from \SI{10}{\newton} to \SI{5}{\newton}. Every knee that converged with one setting also converged with the other, and for the 79 knees that converged with both, every measurement changed by less than \SI{1e-5}{\milli\meter} or \SI{1e-5}{\degree}, far below the assumed measurement noise. The held-out predictions of the 150 retained fits changed by less than the same bound. All valid sensitivity matrices stayed below the screening threshold of 300 for the absolute noise-normalized sensitivity.
 
 \subsection*{Robustness of the Fisher analysis}
 
-A central-difference step of 0.001 instead of 0.02 on the first 50 knees changed the median identifiability indices by no more than about 0.01.
-We also recomputed the indices from the same sensitivity matrices with all measurement-noise standard deviations doubled.
-For the full examination, the mean of the eight median indices fell from 0.61 to 0.44.
-However, the ranking of the nine measurement sets by this mean was unchanged, and for each parameter the Spearman rank correlation between the two noise levels was at least 0.98.
+A central-difference step of 0.001 instead of 0.02 on the first 50 knees changed the median identifiability indices by no more than about 0.01. We also recomputed the indices from the same sensitivity matrices with all measurement-noise standard deviations doubled. For the full examination, the mean of the eight median indices fell from 0.61 to 0.44. However, the ranking of the nine measurement sets by this mean was unchanged, and for each parameter the Spearman rank correlation between the two noise levels was at least 0.98.
 
 \subsection*{Variability of the held-out prediction errors}
 
-Because the held-out errors in \autoref{fig:calibration}B are pooled over knees, we also report the median and interquartile range of the per-knee errors (\autoref{tab:heldout_iqr}).
-The per-knee medians ranked the estimators as the pooled errors did.
+Because the held-out errors in \autoref{fig:calibration}B are pooled over knees, we also report the median and interquartile range of the per-knee errors (\autoref{tab:heldout_iqr}). The per-knee medians ranked the estimators as the pooled errors did.
 
 \begin{table}[H]
 \centering
@@ -99,7 +65,4 @@ true parameters, nominal attachment sites & 0.87 (0.54--1.46) & 0.66 (0.43--1.01
 
 \subsection*{Stopping criteria of the least-squares fits}
 
-All 150 full-examination fits with nominal attachment sites and all 150 with true attachment sites stopped on a SciPy convergence criterion after at most 104 optimizer evaluations, well within the budget of 500.
-Of the 150 gaps-only fits, 148 stopped on a convergence criterion and two reached the budget.
-One of these two had the lowest fit error of its knee and was retained, because the selection rule requires only that the equilibrium evaluation of the endpoint succeed, not that the optimizer converge.
-No start was rejected for a failed or nonfinite equilibrium evaluation.
+All 150 full-examination fits with nominal attachment sites and all 150 with true attachment sites stopped on a SciPy convergence criterion after at most 104 optimizer evaluations, well within the budget of 500. Of the 150 gaps-only fits, 148 stopped on a convergence criterion and two reached the budget. One of these two had the lowest fit error of its knee and was retained, because the selection rule requires only that the equilibrium evaluation of the endpoint succeed, not that the optimizer converge. Every equilibrium evaluation of every start succeeded and returned finite values.

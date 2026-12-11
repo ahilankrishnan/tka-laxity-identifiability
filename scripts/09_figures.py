@@ -131,7 +131,7 @@ def fig1() -> None:
     from knee.geometry3d import build
     from matplotlib.patches import FancyArrowPatch, FancyBboxPatch as FBP
     parts = build()
-    FT, FL, FB = 12, 9, 9.5          # titles, labels, box text
+    FT, FL, FB = 12, 9.5, 9.5        # titles; labels and box text share one size
     GRAY, EDGE = "#606060", "#4A4A4A"
     vw = 2.42; vh = vw * 122 / 168; gap = 0.36; hb = 2.30
     y0 = hb + 0.42
@@ -156,7 +156,7 @@ def fig1() -> None:
     axk.set_xlim(0, 100); axk.set_ylim(0, 100); axk.axis("off")
     XI, XT = 18, 31   # icon center and text start, clear of the numbered circles at x = 3
     axk.text(0, 100, "ligaments", fontsize=FT, ha="left", va="top")
-    axk.plot([0, 100], [94.3, 94.3], color="#B0B0B0", lw=0.5)
+    axk.plot([0, 100], [95.3, 95.3], color="#B0B0B0", lw=0.5)
     ly = [90.3, 86.0, 81.7, 77.4, 73.1, 68.8]
     axk.plot(XI, ly[0], "o", ms=MS_ATT, mfc="k", mec="k", mew=0.4)
     axk.plot(XI, ly[1], "s", ms=MS_ATT * 0.9, mfc="white", mec="k", mew=0.7)
@@ -165,7 +165,7 @@ def fig1() -> None:
     for yy, s_ in zip(ly, ["femoral site", "distal site"] + [GLAB[g] for g in GROUPS]):
         axk.text(XT, yy, s_, ha="left", va="center", fontsize=FL)
     axk.text(0, 62, "virtual laxity\nexamination", fontsize=FT, ha="left", va="top", linespacing=1.0)
-    axk.plot([0, 100], [51.0, 51.0], color="#B0B0B0", lw=0.5)
+    axk.plot([0, 100], [53.4, 53.4], color="#B0B0B0", lw=0.5)
     c = "#303030"
     hd = "head_length=2.6,head_width=1.3"
     two = dict(arrowstyle=f"<|-|>,{hd}", lw=0.8, color=c, mutation_scale=1, shrinkA=0, shrinkB=0)
@@ -194,52 +194,60 @@ def fig1() -> None:
     wb, hb_ax = W - 0.04, hb - 0.12
     axb = fig.add_axes([0.02 / W, 0.03 / H, wb / W, hb_ax / H])
     axb.set_xlim(0, wb); axb.set_ylim(0, hb_ax); axb.axis("off")
-    arr = dict(arrowstyle="-|>,head_length=5.5,head_width=2.8", lw=1.0, color=EDGE, shrinkA=0, shrinkB=0, mutation_scale=1)
-    BH = 0.38
+    # flowchart style: tinted inputs, light gray process boxes, white outputs with a heavier frame, gray
+    # arrows, and light filled group panels; every color comes from the manuscript palette
+    INK, LINE = "#303030", "#606060"
+    F_IN, F_PROC, F_PANEL = mix(HUE["slate"], "#FFFFFF", 0.80), "#F2F3F5", mix(HUE["slate"], "#FFFFFF", 0.96)
+    arr = dict(arrowstyle="-|>,head_length=5.0,head_width=2.4", lw=0.9, color=LINE, shrinkA=0, shrinkB=0, mutation_scale=1)
+    BH = 0.40
 
-    def box(x0: float, x1: float, yc_: float, s_: str, fc: str = "#F2F3F5") -> None:
-        """Rounded workflow box from x0 to x1 (in) centered at height yc_ (in)."""
-        axb.add_patch(FBP((x0, yc_ - BH / 2), x1 - x0, BH, boxstyle="round,pad=0,rounding_size=0.05", fc=fc, ec=EDGE, lw=0.6))
-        axb.text((x0 + x1) / 2, yc_, s_, ha="center", va="center", fontsize=FB, linespacing=1.05)
+    def box(x0: float, x1: float, yc_: float, s_: str, fc: str = F_PROC, out: bool = False) -> None:
+        """Rounded workflow box from x0 to x1 (in) centered at height yc_ (in); out marks an output box."""
+        axb.add_patch(FBP((x0, yc_ - BH / 2), x1 - x0, BH, boxstyle="round,pad=0,rounding_size=0.06", fc=fc,
+                          ec="#222222" if out else INK, lw=1.2 if out else 0.8, zorder=2))
+        axb.text((x0 + x1) / 2, yc_, s_, ha="center", va="center", fontsize=FB, linespacing=1.05, color="#222222", zorder=3)
 
     def arrow(p0: tuple, p1: tuple) -> None:
         """Workflow arrow from p0 to p1 (in)."""
-        axb.annotate("", xy=p1, xytext=p0, arrowprops=arr)
+        axb.annotate("", xy=p1, xytext=p0, arrowprops=arr, zorder=1)
+
+    def panel(y0_: float, h_: float, title: str, dashed: bool = False) -> None:
+        """Light filled group panel with its title at the top left."""
+        axb.add_patch(FBP((0.0, y0_), wb, h_, boxstyle="round,pad=0,rounding_size=0.08", fc=F_PANEL, ec="#B8B8B8",
+                          lw=0.8, ls=(0, (3, 2)) if dashed else "-", zorder=0))
+        axb.text(0.10, y0_ + h_ - 0.05, title, fontsize=FT, ha="left", va="top", color=INK)
 
     top = hb_ax - 0.02
-    axb.add_patch(FBP((0.0, top - 1.30), wb, 1.30, boxstyle="round,pad=0,rounding_size=0.06", fill=False, ec="#9A9A9A", lw=0.6))
-    axb.text(0.10, top - 0.06, r"\underline{current study}", fontsize=10.5, ha="left", va="top", color=GRAY)
+    panel(top - 1.30, 1.30, "current study")
     y1, y2 = top - 0.42, top - 1.02
     P, E = (0.55, 2.35), (2.85, 4.65)
     F, C, Hh = (0.55, 2.35), (2.85, 4.65), (4.95, 6.30)
-    box(*P, y1, "sampled ligament parameters")
+    box(*P, y1, "sampled ligament parameters", fc=F_IN)
     box(*E, y1, "virtual laxity examination\nwith measurement noise")
     arrow((P[1], y1), (E[0], y1))
     xe, yb_ = (E[0] + E[1]) / 2, y1 - BH / 2 - 0.065   # branch close below the examination box
-    axb.plot([xe, xe], [y1 - BH / 2, yb_], color=EDGE, lw=1.0)
+    axb.plot([xe, xe], [y1 - BH / 2, yb_], color=LINE, lw=0.9, zorder=1)
     xf = (F[0] + F[1]) / 2
-    axb.plot([xf, xe], [yb_, yb_], color=EDGE, lw=1.0)
+    axb.plot([xf, xe], [yb_, yb_], color=LINE, lw=0.9, zorder=1)
     arrow((xf, yb_), (xf, y2 + BH / 2)); arrow((xe, yb_), (xe, y2 + BH / 2))
-    box(*F, y2, "local Fisher analysis:\nidentifiability")
+    box(*F, y2, "local Fisher analysis:\nidentifiability", fc="white", out=True)
     box(*C, y2, "least-squares calibration:\nfitted parameters")
     arrow((C[1], y2), (Hh[0], y2))
-    box(*Hh, y2, "held-out\npassive laxity")
+    box(*Hh, y2, "held-out\npassive laxity", fc="white", out=True)
     # intended surgical use
     ys = top - 1.42
-    axb.add_patch(FBP((0.0, 0.0), wb, ys, boxstyle="round,pad=0,rounding_size=0.06", fill=False, ec=GRAY, lw=0.6,
-                      ls=(0, (3, 2))))
-    axb.text(0.10, ys - 0.06, r"\underline{intended surgical use}", fontsize=10.5, ha="left", va="top", color=GRAY)
+    panel(0.0, ys, "intended surgical use", dashed=True)
     y3 = ys / 2 - 0.07
     S = ((0.55, 2.05), (2.45, 3.95), (4.35, 6.36))
     for k, s_ in enumerate(("instrumented trial\nexamination", "model update", "predict effects of an adjustment\n(e.g., insert thickness)")):
-        box(*S[k], y3, s_, fc="white")
+        box(*S[k], y3, s_, fc=(F_IN, F_PROC, "white")[k], out=(k == 2))
         if k:
             arrow((S[k - 1][1], y3), (S[k][0], y3))
     save(fig, "fig1_overview")
 
 
-# ---------------------------------------------------------------- figure S2
-def figS2() -> None:
+# ---------------------------------------------------------------- figure S1
+def figS1() -> None:
     """Forward behavior: neutral pose, ligament forces, gaps, and laxity bands."""
     fw = np.load(RES / "forward" / "forward.npz")
     tr = np.load(RES / "data" / "train.npz")
@@ -291,7 +299,7 @@ def figS2() -> None:
         ax.set_title(title, fontsize=12); letter(ax, s)
     # every panel keeps its own flexion range (0-120 deg for the neutral sweep, 0-90 deg for the examination)
     # and shows its own flexion ticks and label
-    save(fig, "figS2_forward")
+    save(fig, "figS1_forward")
 
 
 # ---------------------------------------------------------------- figure 2
@@ -485,6 +493,6 @@ def fig3() -> None:
 if __name__ == "__main__":
     setup()
     FIG.mkdir(parents=True, exist_ok=True)
-    for w in sys.argv[1:] or ["1", "2", "3", "S2"]:
+    for w in sys.argv[1:] or ["1", "2", "3", "S1"]:
         globals()[f"fig{w}"]()
         print("figure", w)

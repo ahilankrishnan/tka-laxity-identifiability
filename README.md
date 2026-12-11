@@ -10,8 +10,8 @@ All results are from simulated knees. No patient data are used.
 
 The results in `results/` were produced on Windows 11 (Python 3.14.3, NumPy 2.5.3, SciPy 1.18.1,
 Matplotlib 3.11.2) by the code in this repository (source digest `239373f7...` in `results/environment.txt`). After that run, only
-`scripts/09_figures.py` changed, to redraw Figures 1 to 3 from the saved results; the current code has source digest
-`c31c88a8...`. No computed value depends on that script.
+`scripts/09_figures.py` and the plot colors in `knee/plotstyle.py` changed, to redraw the figures from the saved results;
+the current code has source digest `8567effe...`. No computed value depends on these two files.
 
 ## Layout
 
@@ -40,7 +40,7 @@ Matplotlib 3.11.2) by the code in this repository (source digest `239373f7...` i
 | `06_checks.py` | loading-path refinement (test knees and all fitted parameter sets), sensitivity outliers and step check (`results/checks.json`) | supplementary material |
 | `07_robustness.py` | Fisher analysis with doubled noise and per-knee spread of held-out errors (`results/robustness.json`) | supplementary material, Table S2 |
 | `08_tables.py` | attachment-site table (`manuscript/tab_bundles.tex`) | Table 2 |
-| `09_figures.py [1 2 3 S2]` | `manuscript/figures/*.pdf` | Figs. 1 to 3, Fig. S1 (file `figS2_forward.pdf`) |
+| `09_figures.py [1 2 3 S1]` | `manuscript/figures/*.pdf` | Figs. 1 to 3, Fig. S1 |
 | `00_record_environment.py` | date, Python and package versions, and SHA-256 digests of the listed source/input files: `knee/*.py`, `scripts/*.py`, the runners, `manuscript/tab_bundles_template.txt`, `requirements.txt` (`results/environment.txt`) | provenance of a run |
 | `10_compare_runs.py A B` | compares the `.npz`, `.npy`, and `.json` files of two result directories (or two such files) key by key and value by value, excluding timing fields; fails on files or keys present on one side only, one-sided NaN or infinity, and empty inputs. It does not read `environment.txt` | reproducibility check |
 | `11_platform_check.py` | examination and held-out outputs of 56 test knees in a few minutes (`results/platform_check.npz`) | quick cross-computer check |
@@ -77,7 +77,7 @@ installation with `latex` and `dvipng` on the path is needed for `09_figures.py`
 ```
 pip install -r requirements.txt
 bash scripts/run_all.sh     # Linux or macOS
-scripts\run_all.bat         # Windows (cmd, from the repository root)
+scripts\run_all.bat         # Windows (cmd or PowerShell, from the repository root)
 ```
 
 The complete run takes about one day on four cores. The runners start only from an empty `results/` directory,
@@ -86,7 +86,7 @@ in progress. `results/environment.txt` records a combined digest of the listed s
 normalized).
 
 **Reproducing the reported results.** Run the pipeline in a fresh copy of the repository (so that its `results/` is
-empty), check that the `source digest` line of its `results/environment.txt` equals `c31c88a8...` (the current code) and
+empty), check that the `source digest` line of its `results/environment.txt` equals `8567effe...` (the current code) and
 that the package versions agree (dates, timings, and platform strings need not match), then compare the numbers
 (timings are ignored; exit status 0 means no difference above the tolerance):
 
@@ -100,7 +100,8 @@ and compare the two files: `python scripts/10_compare_runs.py A/platform_check.n
 `results/data/` is created by `01_generate_data.py`. Fig. S1 reads it, so run the full pipeline
 (or at least `01_generate_data.py`) before regenerating figures from a fresh clone.
 
-To build the manuscript, run `latexmk -pdf main.tex` in `manuscript/` (biber is required).
+To build the manuscript, run `latexmk -pdf main.tex` and then `latexmk -pdf supplementary_material.tex` in `manuscript/`
+(biber is required). The supplement reads the equation, figure, and table numbers of the main paper from `main.aux`.
 
 ## License
 
